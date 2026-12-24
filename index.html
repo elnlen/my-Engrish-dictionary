@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Practice</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #fff;
+      color: #000;
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .container { width: 100%; max-width: 640px; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #000;
+      padding-bottom: 8px;
+    }
+    h1 { font-size: 1.2rem; margin: 0; }
+    .tabs { display: flex; gap: 4px; }
+    .tab-btn {
+      border: 1px solid #000;
+      background: #fff;
+      color: #000;
+      padding: 4px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #000; color: #fff; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    input[type="search"], select {
+      padding: 6px 10px;
+      border: 1px solid #000;
+      font-size: 0.9rem;
+      background: #fff;
+      color: #000;
+    }
+    input[type="search"] { flex: 1; min-width: 160px; }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 6px;
+      border: 1px solid #000;
+      background: #fff;
+    }
+    .card {
+      position: relative;
+      border: 1px solid #000;
+      padding: 52px 20px 40px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 12px;
+    }
+    .card-meta {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .pos-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      text-align: left;
+    }
+    .card-word { font-size: 1.8rem; font-weight: bold; word-break: break-word; }
+    .card-desc { font-size: 1.15rem; font-weight: bold; white-space: pre-wrap; word-break: break-word; width: 100%; }
+    .desc-group {
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .desc-group:last-child { margin-bottom: 0; }
+    .desc-group-pos {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: normal;
+      border: 1px solid #000;
+      padding: 0 5px;
+      margin-bottom: 3px;
+    }
+    .desc-group-text {
+      font-size: 1.15rem;
+      font-weight: bold;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .card-extra { margin-top: 14px; font-size: 0.9rem; color: #333; white-space: pre-wrap; }
+    .card-hint { font-size: 0.8rem; color: #666; margin-top: 16px; }
+    .controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    button.btn {
+      background: #000;
+      color: #fff;
+      border: 1px solid #000;
+      padding: 8px 18px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button.btn.secondary { background: #fff; color: #000; }
+    .speak-btn {
+      margin-left: auto;
+      background: #fff;
+      border: 1px solid #000;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: #000;
+      white-space: nowrap;
+    }
+    .progress, #status { text-align: center; font-size: 0.85rem; color: #333; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Word Practice</h1>
+      <div class="tabs">
+        <button class="tab-btn active" id="deck-general">general</button>
+        <button class="tab-btn" id="deck-eiken1">eiken1</button>
+      </div>
+    </header>
+
+    <div id="status">Loading spreadsheet...</div>
+
+    <div id="app" style="display:none;">
+      <div class="toolbar">
+        <input type="search" id="search-input" placeholder="Search word, description, or note">
+        <select id="pos-filter">
+          <option value="">All parts of speech</option>
+        </select>
+      </div>
+
+      <div class="card" id="card">
+        <div class="card-meta">
+          <div class="pos-badges" id="card-pos"></div>
+          <button class="speak-btn" id="speak-btn" type="button">Speak</button>
+        </div>
+        <div id="card-main"></div>
+        <div class="card-extra" id="card-extra"></div>
+        <div class="card-hint" id="card-hint">Tap to show description</div>
+      </div>
+
+      <div class="controls">
+        <button class="btn secondary" id="prev-btn">Prev</button>
+        <button class="btn" id="next-btn">Next</button>
+        <button class="btn secondary" id="shuffle-btn">Shuffle</button>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+  </div>
+
+  <script>
+    const DECK_URLS = {
+      general: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQRyxRjKHh1Ty9jZcr7vggFt6TxbF3oKtV0IzPHMVFpTPDu2hiSrLkOWByq_PA_Lm9PsDBFRAg9xYN3/pub?gid=1146289807&single=true&output=csv",
+      eiken1: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQRyxRjKHh1Ty9jZcr7vggFt6TxbF3oKtV0IzPHMVFpTPDu2hiSrLkOWByq_PA_Lm9PsDBFRAg9xYN3/pub?gid=1249329882&single=true&output=csv"
+    };
+
+    const cache = {};
+    let allWords = [];
+    let filteredWords = [];
+    let currentIndex = 0;
+    let showingAnswer = false;
+
+    const statusEl = document.getElementById("status");
+    const appEl = document.getElementById("app");
+    const deckGeneral = document.getElementById("deck-general");
+    const deckEiken1 = document.getElementById("deck-eiken1");
+    const searchInput = document.getElementById("search-input");
+    const posFilter = document.getElementById("pos-filter");
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i], n = text[i + 1];
+        if (c === '"') {
+          if (inQuotes && n === '"') { cell += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (c === ',' && !inQuotes) {
+          row.push(cell.trim()); cell = "";
+        } else if ((c === '\r' || c === '\n') && !inQuotes) {
+          if (c === '\r' && n === '\n') i++;
+          row.push(cell.trim());
+          if (row.some(x => x !== "")) rows.push(row);
+          row = []; cell = "";
+        } else {
+          cell += c;
+        }
+      }
+      if (cell || row.length > 0) {
+        row.push(cell.trim());
+        if (row.some(x => x !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    function splitPos(raw) {
+      if (!raw) return [];
+      return raw.split(/\s*[,、]\s*/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function splitDesc(raw) {
+      if (!raw) return [];
+      return raw.split(/\s*[；;]\s*/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function rowsToWords(rows) {
+      let headerIdx = rows.findIndex(r => r.some(c => c.toLowerCase() === "word"));
+      if (headerIdx === -1) headerIdx = 0;
+
+      const header = rows[headerIdx].map(h => h.toLowerCase().replace(/\s+/g, " ").trim());
+      const col = (keywords, fallback) => {
+        const i = header.findIndex(h => keywords.some(k => h.includes(k)));
+        return i !== -1 ? i : fallback;
+      };
+
+      const iWord = col(["word"], 0);
+      const iPos = col(["part of speech", "pos"], 1);
+      const iDesc = col(["description", "meaning"], 2);
+      const iEx = col(["example"], 3);
+      const iNote = col(["note"], 5);
+
+      return rows.slice(headerIdx + 1)
+        .filter(r => r[iWord])
+        .map(r => {
+          const posRaw = r[iPos] || "";
+          const descRaw = r[iDesc] || "";
+          return {
+            word: r[iWord] || "",
+            posList: splitPos(posRaw),
+            desc: descRaw,
+            descList: splitDesc(descRaw),
+            example: r[iEx] || "",
+            note: r[iNote] || ""
+          };
+        });
+    }
+
+    async function loadDeck(deck) {
+      deckGeneral.classList.toggle("active", deck === "general");
+      deckEiken1.classList.toggle("active", deck === "eiken1");
+
+      if (cache[deck]) {
+        setWords(cache[deck], deck);
+        return;
+      }
+
+      statusEl.textContent = `Loading ${deck}...`;
+      statusEl.style.display = "block";
+      appEl.style.display = "none";
+
+      try {
+        const res = await fetch(DECK_URLS[deck]);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const rows = parseCSV(text);
+        const words = rowsToWords(rows);
+        cache[deck] = words;
+        setWords(words, deck);
+      } catch (e) {
+        statusEl.textContent = `Failed to load ${deck}: ${e.message}`;
+        console.error(e);
+      }
+    }
+
+    function setWords(words, deck) {
+      allWords = words;
+      if (allWords.length === 0) {
+        statusEl.textContent = `No words found in "${deck}".`;
+        statusEl.style.display = "block";
+        appEl.style.display = "none";
+        return;
+      }
+
+      posFilter.innerHTML = '<option value="">All parts of speech</option>';
+      const posSet = new Set();
+      allWords.forEach(w => w.posList.forEach(p => posSet.add(p)));
+      Array.from(posSet).sort().forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = p;
+        posFilter.appendChild(opt);
+      });
+
+      searchInput.value = "";
+      statusEl.style.display = "none";
+      appEl.style.display = "block";
+      applyFilter();
+    }
+
+    function applyFilter() {
+      const q = searchInput.value.toLowerCase().trim();
+      const pos = posFilter.value;
+      filteredWords = allWords.filter(w => {
+        const matchPos = !pos || w.posList.includes(pos);
+        const matchQ = !q ||
+          w.word.toLowerCase().includes(q) ||
+          w.desc.toLowerCase().includes(q) ||
+          w.note.toLowerCase().includes(q);
+        return matchPos && matchQ;
+      });
+      currentIndex = 0;
+      showingAnswer = false;
+      renderCard();
+    }
+
+    function renderCard() {
+      const mainEl = document.getElementById("card-main");
+      const extraEl = document.getElementById("card-extra");
+      const posEl = document.getElementById("card-pos");
+      const hintEl = document.getElementById("card-hint");
+      const progressEl = document.getElementById("progress");
+
+      posEl.innerHTML = "";
+      mainEl.innerHTML = "";
+
+      if (filteredWords.length === 0) {
+        mainEl.textContent = "No matching words";
+        mainEl.className = "card-extra";
+        extraEl.textContent = "";
+        hintEl.textContent = "";
+        progressEl.textContent = `0 / ${allWords.length} matched`;
+        return;
+      }
+
+      const item = filteredWords[currentIndex];
+      item.posList.forEach(p => {
+        const span = document.createElement("span");
+        span.className = "badge";
+        span.textContent = p;
+        posEl.appendChild(span);
+      });
+
+      if (showingAnswer) {
+        mainEl.className = "card-desc";
+        if (item.posList.length > 1 && item.posList.length === item.descList.length) {
+          item.posList.forEach((p, idx) => {
+            const group = document.createElement("div");
+            group.className = "desc-group";
+
+            const label = document.createElement("div");
+            label.className = "desc-group-pos";
+            label.textContent = p;
+
+            const text = document.createElement("div");
+            text.className = "desc-group-text";
+            text.textContent = item.descList[idx];
+
+            group.appendChild(label);
+            group.appendChild(text);
+            mainEl.appendChild(group);
+          });
+        } else {
+          mainEl.textContent = item.desc || "(no description)";
+        }
+
+        const extras = [];
+        if (item.example) extras.push(`Example: ${item.example}`);
+        if (item.note) extras.push(`Note: ${item.note}`);
+        extraEl.textContent = extras.join("\n");
+        hintEl.textContent = "Tap to show word";
+      } else {
+        mainEl.textContent = item.word;
+        mainEl.className = "card-word";
+        extraEl.textContent = "";
+        hintEl.textContent = "Tap to show description";
+      }
+      progressEl.textContent = `${currentIndex + 1} / ${filteredWords.length}`;
+    }
+
+    deckGeneral.addEventListener("click", () => loadDeck("general"));
+    deckEiken1.addEventListener("click", () => loadDeck("eiken1"));
+
+    document.getElementById("card").addEventListener("click", () => {
+      if (filteredWords.length === 0) return;
+      showingAnswer = !showingAnswer;
+      renderCard();
+    });
+
+    document.getElementById("speak-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (filteredWords.length === 0) return;
+      const uttr = new SpeechSynthesisUtterance(filteredWords[currentIndex].word);
+      uttr.lang = "en-US";
+      speechSynthesis.cancel();
+      speechSynthesis.speak(uttr);
+    });
+
+    document.getElementById("next-btn").addEventListener("click", () => {
+      if (filteredWords.length === 0) return;
+      currentIndex = (currentIndex + 1) % filteredWords.length;
+      showingAnswer = false;
+      renderCard();
+    });
+
+    document.getElementById("prev-btn").addEventListener("click", () => {
+      if (filteredWords.length === 0) return;
+      currentIndex = (currentIndex - 1 + filteredWords.length) % filteredWords.length;
+      showingAnswer = false;
+      renderCard();
+    });
+
+    document.getElementById("shuffle-btn").addEventListener("click", () => {
+      for (let i = filteredWords.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredWords[i], filteredWords[j]] = [filteredWords[j], filteredWords[i]];
+      }
+      currentIndex = 0;
+      showingAnswer = false;
+      renderCard();
+    });
+
+    searchInput.addEventListener("input", applyFilter);
+    posFilter.addEventListener("change", applyFilter);
+
+    loadDeck("general");
+  </script>
+</body>
+</html>
