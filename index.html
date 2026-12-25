@@ -631,37 +631,36 @@
 
       progressEl.textContent = `${currentIndex + 1} / ${filteredWords.length}  (✓${stat.correct} / ×${stat.wrong})`;
     }
+function handleQuizAnswer(selectedIdx, target) {
+  if (quizAnswered) return;
+  quizAnswered = true;
 
-    function handleQuizAnswer(selectedIdx, target) {
-      if (quizAnswered) return;
-      quizAnswered = true;
+  const isCorrect = currentOptions[selectedIdx].word === target.word;
+  const buttons = quizOptionsEl.querySelectorAll(".quiz-opt-btn");
 
-      const isCorrect = currentOptions[selectedIdx].word === target.word;
-      const buttons = quizOptionsEl.querySelectorAll(".quiz-opt-btn");
-
-      buttons.forEach((btn, idx) => {
-        btn.disabled = true;
-        if (currentOptions[idx].word === target.word) {
-          btn.classList.add("correct");
-        } else if (idx === selectedIdx && !isCorrect) {
-          btn.classList.add("wrong");
-        }
-      });
-
-      const extras = [];
-      if (target.example) extras.push(`Example: ${target.example}`);
-      if (target.note) extras.push(`Note: ${target.note}`);
-      document.getElementById("card-extra").textContent = extras.join("\n");
-      document.getElementById("card-hint").textContent = "Press Next (or Enter)";
-
-      quizFeedbackEl.textContent = isCorrect ? "Correct!" : "Wrong — saved for early review";
-      recordAnswer(currentDeck, target.word, isCorrect);
-	quizFeedbackEl.textContent = isCorrect ? "Correct!" : "Wrong — saved for early review";
-      recordAnswer(currentDeck, target.word, isCorrect);
-      const updatedStat = getStat(currentDeck, target.word);
-      document.getElementById("progress").textContent =
-        `${currentIndex + 1} / ${filteredWords.length}  (✓${updatedStat.correct} / ×${updatedStat.wrong})`;
+  buttons.forEach((btn, idx) => {
+    btn.disabled = true;
+    if (currentOptions[idx].word === target.word) {
+      btn.classList.add("correct");
+    } else if (idx === selectedIdx && !isCorrect) {
+      btn.classList.add("wrong");
     }
+  });
+
+  const extras = [];
+  if (target.example) extras.push(`Example: ${target.example}`);
+  if (target.note) extras.push(`Note: ${target.note}`);
+  document.getElementById("card-extra").textContent = extras.join("\n");
+  document.getElementById("card-hint").textContent = "Press Next (or Enter)";
+
+  quizFeedbackEl.textContent = isCorrect ? "Correct!" : "Wrong — saved for early review";
+  recordAnswer(currentDeck, target.word, isCorrect);
+
+  // ここでは読み取るだけ（+1はしない）
+  const updatedStat = getStat(currentDeck, target.word);
+  document.getElementById("progress").textContent =
+    `${currentIndex + 1} / ${filteredWords.length}  (✓${updatedStat.correct} / ×${updatedStat.wrong})`;
+}
 
     function goNext() {
       if (filteredWords.length === 0) return;
