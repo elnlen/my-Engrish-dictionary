@@ -27,28 +27,38 @@
       padding-bottom: 8px;
     }
     h1 { font-size: 1.2rem; margin: 0; }
+    .header-right { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .tabs { display: flex; gap: 4px; }
     .tab-btn {
       border: 1px solid #000;
       background: #fff;
       color: #000;
-      padding: 4px 12px;
-      font-size: 0.9rem;
+      padding: 4px 10px;
+      font-size: 0.85rem;
       cursor: pointer;
     }
     .tab-btn.active { background: #000; color: #fff; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    input[type="search"], select {
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+    input[type="search"], input[type="text"], select, textarea {
       padding: 6px 10px;
       border: 1px solid #000;
       font-size: 0.9rem;
       background: #fff;
       color: #000;
+      font-family: inherit;
     }
-    input[type="search"] { flex: 1; min-width: 160px; }
+    input[type="search"] { flex: 1; min-width: 140px; }
+    .check-label {
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .badge {
       display: inline-block;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       padding: 2px 6px;
       border: 1px solid #000;
       background: #fff;
@@ -56,8 +66,8 @@
     .card {
       position: relative;
       border: 1px solid #000;
-      padding: 52px 20px 40px;
-      min-height: 220px;
+      padding: 48px 20px 32px;
+      min-height: 200px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -67,6 +77,7 @@
       user-select: none;
       margin-bottom: 12px;
     }
+    .card.quiz-mode { cursor: default; min-height: 150px; padding: 48px 20px 24px; }
     .card-meta {
       position: absolute;
       top: 12px;
@@ -75,20 +86,12 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 12px;
+      gap: 8px;
     }
-    .pos-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      text-align: left;
-    }
+    .pos-badges { display: flex; flex-wrap: wrap; gap: 4px; text-align: left; align-items: center; }
     .card-word { font-size: 1.8rem; font-weight: bold; word-break: break-word; }
     .card-desc { font-size: 1.15rem; font-weight: bold; white-space: pre-wrap; word-break: break-word; width: 100%; }
-    .desc-group {
-      margin-bottom: 10px;
-      text-align: center;
-    }
+    .desc-group { margin-bottom: 10px; text-align: center; }
     .desc-group:last-child { margin-bottom: 0; }
     .desc-group-pos {
       display: inline-block;
@@ -98,14 +101,43 @@
       padding: 0 5px;
       margin-bottom: 3px;
     }
-    .desc-group-text {
-      font-size: 1.15rem;
-      font-weight: bold;
-      white-space: pre-wrap;
-      word-break: break-word;
+    .desc-group-text { font-size: 1.15rem; font-weight: bold; white-space: pre-wrap; word-break: break-word; }
+    .card-extra { margin-top: 12px; font-size: 0.88rem; color: #333; white-space: pre-wrap; }
+    .card-hint { font-size: 0.8rem; color: #666; margin-top: 14px; }
+
+    /* 4択グリッド */
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    .card-extra { margin-top: 14px; font-size: 0.9rem; color: #333; white-space: pre-wrap; }
-    .card-hint { font-size: 0.8rem; color: #666; margin-top: 16px; }
+    .quiz-opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid #000;
+      background: #fff;
+      color: #000;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+    }
+    .quiz-opt-btn:hover:not(:disabled) { background: #f2f2f2; }
+    .quiz-opt-btn:disabled { cursor: default; }
+    .quiz-opt-btn.correct { background: #000; color: #fff; font-weight: bold; }
+    .quiz-opt-btn.wrong { background: #eee; color: #666; text-decoration: line-through; }
+    .opt-key { font-size: 0.8rem; opacity: 0.7; min-width: 16px; }
+    .quiz-feedback {
+      text-align: center;
+      font-size: 0.9rem;
+      min-height: 22px;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
     .controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
     button.btn {
       background: #000;
@@ -126,18 +158,73 @@
       color: #000;
       white-space: nowrap;
     }
-    .progress, #status { text-align: center; font-size: 0.85rem; color: #333; margin-top: 10px; }
+    .progress, #status, #add-status {
+      text-align: center;
+      font-size: 0.82rem;
+      color: #333;
+      margin-top: 10px;
+    }
+    .add-panel {
+      border: 1px solid #000;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .add-panel.open { display: block; }
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .form-row { display: flex; flex-direction: column; gap: 3px; }
+    .form-row label { font-size: 0.78rem; color: #333; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>Word Practice</h1>
-      <div class="tabs">
-        <button class="tab-btn active" id="deck-general">general</button>
-        <button class="tab-btn" id="deck-eiken1">eiken1</button>
+      <div class="header-right">
+        <div class="tabs">
+          <button class="tab-btn active" id="deck-general">general</button>
+          <button class="tab-btn" id="deck-eiken1">eiken1</button>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn active" id="mode-card">Card</button>
+          <button class="tab-btn" id="mode-quiz">4-Choice</button>
+        </div>
+        <button class="tab-btn" id="toggle-add-btn">+ Add</button>
       </div>
     </header>
+
+    <div class="add-panel" id="add-panel">
+      <div class="form-grid">
+        <div class="form-row">
+          <label for="add-deck">Sheet / Deck name</label>
+          <input type="text" id="add-deck" value="general">
+        </div>
+        <div class="form-row">
+          <label for="add-word">word *</label>
+          <input type="text" id="add-word" placeholder="e.g. dearth">
+        </div>
+        <div class="form-row">
+          <label for="add-pos">Part of Speech (comma-separated)</label>
+          <input type="text" id="add-pos" placeholder="e.g. noun, verb">
+        </div>
+        <div class="form-row">
+          <label for="add-desc">description (use ; between POS meanings)</label>
+          <textarea id="add-desc" rows="2" placeholder="e.g. 不足；欠乏する"></textarea>
+        </div>
+        <div class="form-row">
+          <label for="add-example">example</label>
+          <input type="text" id="add-example" placeholder="Optional">
+        </div>
+        <div class="form-row">
+          <label for="add-note">notable note</label>
+          <input type="text" id="add-note" placeholder="Optional">
+        </div>
+        <div class="controls">
+          <button class="btn" id="submit-add-btn" type="button">Add to Sheet</button>
+        </div>
+        <div id="add-status"></div>
+      </div>
+    </div>
 
     <div id="status">Loading spreadsheet...</div>
 
@@ -145,8 +232,11 @@
       <div class="toolbar">
         <input type="search" id="search-input" placeholder="Search word, description, or note">
         <select id="pos-filter">
-          <option value="">All parts of speech</option>
+          <option value="">All POS</option>
         </select>
+        <label class="check-label" title="Show only words due for review or not yet learned">
+          <input type="checkbox" id="due-only"> Due only
+        </label>
       </div>
 
       <div class="card" id="card">
@@ -156,7 +246,12 @@
         </div>
         <div id="card-main"></div>
         <div class="card-extra" id="card-extra"></div>
-        <div class="card-hint" id="card-hint">Tap to show description</div>
+        <div class="card-hint" id="card-hint">Tap to show answer</div>
+      </div>
+
+      <div id="quiz-area" style="display:none;">
+        <div class="quiz-options" id="quiz-options"></div>
+        <div class="quiz-feedback" id="quiz-feedback"></div>
       </div>
 
       <div class="controls">
@@ -169,23 +264,100 @@
   </div>
 
   <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbx0EOvPF1QBoiSM6yF2k0wt4_7bN63FkEYou56waav4jikRNxkijUtdH-ZS3bGfn_EU0Q/exec";
+
     const DECK_URLS = {
       general: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQRyxRjKHh1Ty9jZcr7vggFt6TxbF3oKtV0IzPHMVFpTPDu2hiSrLkOWByq_PA_Lm9PsDBFRAg9xYN3/pub?gid=1146289807&single=true&output=csv",
       eiken1: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQRyxRjKHh1Ty9jZcr7vggFt6TxbF3oKtV0IzPHMVFpTPDu2hiSrLkOWByq_PA_Lm9PsDBFRAg9xYN3/pub?gid=1249329882&single=true&output=csv"
     };
 
+    // 忘却曲線ベースの復習間隔（レベル0〜6）
+    const INTERVAL_DAYS = [0, 1, 3, 7, 14, 30, 60];
+
     const cache = {};
+    let progressMap = JSON.parse(localStorage.getItem("wp_progress_map") || "{}");
+    let currentDeck = "general";
+    let currentMode = "card"; // "card" | "quiz"
     let allWords = [];
     let filteredWords = [];
     let currentIndex = 0;
     let showingAnswer = false;
+    let quizAnswered = false;
+    let currentOptions = [];
 
     const statusEl = document.getElementById("status");
     const appEl = document.getElementById("app");
     const deckGeneral = document.getElementById("deck-general");
     const deckEiken1 = document.getElementById("deck-eiken1");
+    const modeCardBtn = document.getElementById("mode-card");
+    const modeQuizBtn = document.getElementById("mode-quiz");
     const searchInput = document.getElementById("search-input");
     const posFilter = document.getElementById("pos-filter");
+    const dueOnlyEl = document.getElementById("due-only");
+    const cardEl = document.getElementById("card");
+    const quizArea = document.getElementById("quiz-area");
+    const quizOptionsEl = document.getElementById("quiz-options");
+    const quizFeedbackEl = document.getElementById("quiz-feedback");
+    const addPanel = document.getElementById("add-panel");
+    const addDeckInput = document.getElementById("add-deck");
+    const addStatus = document.getElementById("add-status");
+
+    function getStat(deck, word) {
+      return progressMap[`${deck}::${word}`] || { correct: 0, wrong: 0, level: 0, nextReview: 0 };
+    }
+
+    // スプレッドシートから学習履歴を同期
+    // スプレッドシートから学習履歴を同期
+    async function syncProgress() {
+      try {
+        const res = await fetch(`${GAS_URL}?action=progress`, {
+          method: "GET",
+          redirect: "follow"
+        });
+        const json = await res.json();
+        if (json.ok && json.progress) {
+          progressMap = { ...progressMap, ...json.progress };
+          localStorage.setItem("wp_progress_map", JSON.stringify(progressMap));
+        }
+      } catch (e) {
+        console.warn("Progress sync skipped:", e);
+      }
+    }
+    function recordAnswer(deck, word, isCorrect) {
+      const key = `${deck}::${word}`;
+      const stat = { ...getStat(deck, word) };
+
+      if (isCorrect) {
+        stat.correct += 1;
+        stat.level = Math.min(stat.level + 1, INTERVAL_DAYS.length - 1);
+      } else {
+        stat.wrong += 1;
+        stat.level = 0; // 間違えたら即リセットして早めに出題
+      }
+      const days = INTERVAL_DAYS[stat.level];
+      stat.nextReview = Date.now() + days * 24 * 60 * 60 * 1000;
+      stat.updatedAt = Date.now();
+
+      progressMap[key] = stat;
+      localStorage.setItem("wp_progress_map", JSON.stringify(progressMap));
+
+      // バックグラウンドでスプレッドシートへ保存
+	    // バックグラウンドでスプレッドシートへ保存
+      fetch(GAS_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "record",
+          deck,
+          word,
+          correct: stat.correct,
+          wrong: stat.wrong,
+          level: stat.level,
+          nextReview: stat.nextReview
+        })
+      }).catch(err => console.warn("Failed to record progress:", err));
+    }
 
     function parseCSV(text) {
       const rows = [];
@@ -255,11 +427,13 @@
         });
     }
 
-    async function loadDeck(deck) {
+    async function loadDeck(deck, forceReload = false) {
+      currentDeck = deck;
+      addDeckInput.value = deck;
       deckGeneral.classList.toggle("active", deck === "general");
       deckEiken1.classList.toggle("active", deck === "eiken1");
 
-      if (cache[deck]) {
+      if (!forceReload && cache[deck]) {
         setWords(cache[deck], deck);
         return;
       }
@@ -272,8 +446,7 @@
         const res = await fetch(DECK_URLS[deck]);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
-        const rows = parseCSV(text);
-        const words = rowsToWords(rows);
+        const words = rowsToWords(parseCSV(text));
         cache[deck] = words;
         setWords(words, deck);
       } catch (e) {
@@ -291,7 +464,7 @@
         return;
       }
 
-      posFilter.innerHTML = '<option value="">All parts of speech</option>';
+      posFilter.innerHTML = '<option value="">All POS</option>';
       const posSet = new Set();
       allWords.forEach(w => w.posList.forEach(p => posSet.add(p)));
       Array.from(posSet).sort().forEach(p => {
@@ -310,115 +483,226 @@
     function applyFilter() {
       const q = searchInput.value.toLowerCase().trim();
       const pos = posFilter.value;
+      const dueOnly = dueOnlyEl.checked;
+      const now = Date.now();
+
       filteredWords = allWords.filter(w => {
         const matchPos = !pos || w.posList.includes(pos);
         const matchQ = !q ||
           w.word.toLowerCase().includes(q) ||
           w.desc.toLowerCase().includes(q) ||
           w.note.toLowerCase().includes(q);
-        return matchPos && matchQ;
+        const stat = getStat(currentDeck, w.word);
+        const matchDue = !dueOnly || stat.nextReview <= now;
+        return matchPos && matchQ && matchDue;
       });
+
+      // eigo-duke式: 復習期限が近い＆苦手な単語を優先ソート
+      if (currentMode === "quiz") {
+        filteredWords.sort((a, b) => {
+          const sa = getStat(currentDeck, a.word);
+          const sb = getStat(currentDeck, b.word);
+          if (sa.nextReview !== sb.nextReview) return sa.nextReview - sb.nextReview;
+          return sb.wrong - sa.wrong;
+        });
+      }
+
       currentIndex = 0;
       showingAnswer = false;
-      renderCard();
+      render();
     }
 
-    function renderCard() {
+    function buildQuizOptions(target) {
+      // なるべく同じ品詞から誤答を選ぶ
+      const samePosPool = allWords.filter(w =>
+        w.word !== target.word &&
+        w.desc &&
+        w.posList.some(p => target.posList.includes(p))
+      );
+      const fallbackPool = allWords.filter(w => w.word !== target.word && w.desc);
+
+      const pool = samePosPool.length >= 3 ? [...samePosPool] : [...fallbackPool];
+      const distractors = [];
+      while (distractors.length < 3 && pool.length > 0) {
+        const idx = Math.floor(Math.random() * pool.length);
+        const picked = pool.splice(idx, 1)[0];
+        if (!distractors.some(d => d.desc === picked.desc)) {
+          distractors.push(picked);
+        }
+      }
+
+      const opts = [target, ...distractors];
+      for (let i = opts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [opts[i], opts[j]] = [opts[j], opts[i]];
+      }
+      return opts;
+    }
+
+    function speakWord(text) {
+      const uttr = new SpeechSynthesisUtterance(text);
+      uttr.lang = "en-US";
+      speechSynthesis.cancel();
+      speechSynthesis.speak(uttr);
+    }
+
+    function render() {
       const mainEl = document.getElementById("card-main");
       const extraEl = document.getElementById("card-extra");
       const posEl = document.getElementById("card-pos");
       const hintEl = document.getElementById("card-hint");
       const progressEl = document.getElementById("progress");
-
       posEl.innerHTML = "";
       mainEl.innerHTML = "";
+      extraEl.textContent = "";
+      quizFeedbackEl.textContent = "";
+
+      cardEl.classList.toggle("quiz-mode", currentMode === "quiz");
+      quizArea.style.display = currentMode === "quiz" ? "block" : "none";
 
       if (filteredWords.length === 0) {
-        mainEl.textContent = "No matching words";
+        mainEl.textContent = dueOnlyEl.checked ? "All caught up for now." : "No matching words";
         mainEl.className = "card-extra";
-        extraEl.textContent = "";
         hintEl.textContent = "";
-        progressEl.textContent = `0 / ${allWords.length} matched`;
+        quizOptionsEl.innerHTML = "";
+        progressEl.textContent = `0 / ${allWords.length}`;
         return;
       }
 
       const item = filteredWords[currentIndex];
+      const stat = getStat(currentDeck, item.word);
+
       item.posList.forEach(p => {
         const span = document.createElement("span");
         span.className = "badge";
         span.textContent = p;
         posEl.appendChild(span);
       });
+      if (stat.correct > 0 || stat.wrong > 0) {
+        const lv = document.createElement("span");
+        lv.className = "badge";
+        lv.textContent = `Lv.${stat.level}`;
+        posEl.appendChild(lv);
+      }
 
-      if (showingAnswer) {
-        mainEl.className = "card-desc";
-        if (item.posList.length > 1 && item.posList.length === item.descList.length) {
-          item.posList.forEach((p, idx) => {
-            const group = document.createElement("div");
-            group.className = "desc-group";
-
-            const label = document.createElement("div");
-            label.className = "desc-group-pos";
-            label.textContent = p;
-
-            const text = document.createElement("div");
-            text.className = "desc-group-text";
-            text.textContent = item.descList[idx];
-
-            group.appendChild(label);
-            group.appendChild(text);
-            mainEl.appendChild(group);
-          });
-        } else {
-          mainEl.textContent = item.desc || "(no description)";
-        }
-
-        const extras = [];
-        if (item.example) extras.push(`Example: ${item.example}`);
-        if (item.note) extras.push(`Note: ${item.note}`);
-        extraEl.textContent = extras.join("\n");
-        hintEl.textContent = "Tap to show word";
-      } else {
+      if (currentMode === "quiz") {
         mainEl.textContent = item.word;
         mainEl.className = "card-word";
-        extraEl.textContent = "";
-        hintEl.textContent = "Tap to show description";
+        hintEl.textContent = "Choose 1–4 (keys 1-4)";
+        quizAnswered = false;
+        currentOptions = buildQuizOptions(item);
+        quizOptionsEl.innerHTML = "";
+
+        currentOptions.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-opt-btn";
+          btn.innerHTML = `<span class="opt-key">${idx + 1}.</span><span>${opt.desc || "(no description)"}</span>`;
+          btn.addEventListener("click", () => handleQuizAnswer(idx, item));
+          quizOptionsEl.appendChild(btn);
+        });
+      } else {
+        if (showingAnswer) {
+          mainEl.className = "card-desc";
+          if (item.posList.length > 1 && item.posList.length === item.descList.length) {
+            item.posList.forEach((p, idx) => {
+              const group = document.createElement("div");
+              group.className = "desc-group";
+              group.innerHTML = `<div class="desc-group-pos">${p}</div><div class="desc-group-text">${item.descList[idx]}</div>`;
+              mainEl.appendChild(group);
+            });
+          } else {
+            mainEl.textContent = item.desc || "(no description)";
+          }
+          const extras = [];
+          if (item.example) extras.push(`Example: ${item.example}`);
+          if (item.note) extras.push(`Note: ${item.note}`);
+          extraEl.textContent = extras.join("\n");
+          hintEl.textContent = "Tap to show word";
+        } else {
+          mainEl.textContent = item.word;
+          mainEl.className = "card-word";
+          hintEl.textContent = "Tap to show answer";
+        }
       }
-      progressEl.textContent = `${currentIndex + 1} / ${filteredWords.length}`;
+	    if (currentMode === "quiz" || !showingAnswer) {
+        speakWord(item.word);
+      }
+
+      progressEl.textContent = `${currentIndex + 1} / ${filteredWords.length}  (✓${stat.correct} / ×${stat.wrong})`;
     }
+
+    function handleQuizAnswer(selectedIdx, target) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const isCorrect = currentOptions[selectedIdx].word === target.word;
+      const buttons = quizOptionsEl.querySelectorAll(".quiz-opt-btn");
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (currentOptions[idx].word === target.word) {
+          btn.classList.add("correct");
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.add("wrong");
+        }
+      });
+
+      const extras = [];
+      if (target.example) extras.push(`Example: ${target.example}`);
+      if (target.note) extras.push(`Note: ${target.note}`);
+      document.getElementById("card-extra").textContent = extras.join("\n");
+      document.getElementById("card-hint").textContent = "Press Next (or Enter)";
+
+      quizFeedbackEl.textContent = isCorrect ? "Correct!" : "Wrong — saved for early review";
+      recordAnswer(currentDeck, target.word, isCorrect);
+    }
+
+    function goNext() {
+      if (filteredWords.length === 0) return;
+      currentIndex = (currentIndex + 1) % filteredWords.length;
+      showingAnswer = false;
+      render();
+    }
+
+    function goPrev() {
+      if (filteredWords.length === 0) return;
+      currentIndex = (currentIndex - 1 + filteredWords.length) % filteredWords.length;
+      showingAnswer = false;
+      render();
+    }
+
+    // イベント
+    modeCardBtn.addEventListener("click", () => {
+      currentMode = "card";
+      modeCardBtn.classList.add("active");
+      modeQuizBtn.classList.remove("active");
+      render();
+    });
+    modeQuizBtn.addEventListener("click", () => {
+      currentMode = "quiz";
+      modeQuizBtn.classList.add("active");
+      modeCardBtn.classList.remove("active");
+      applyFilter();
+    });
 
     deckGeneral.addEventListener("click", () => loadDeck("general"));
     deckEiken1.addEventListener("click", () => loadDeck("eiken1"));
 
-    document.getElementById("card").addEventListener("click", () => {
-      if (filteredWords.length === 0) return;
+    cardEl.addEventListener("click", () => {
+      if (currentMode !== "card" || filteredWords.length === 0) return;
       showingAnswer = !showingAnswer;
-      renderCard();
+      render();
     });
 
     document.getElementById("speak-btn").addEventListener("click", (e) => {
       e.stopPropagation();
       if (filteredWords.length === 0) return;
-      const uttr = new SpeechSynthesisUtterance(filteredWords[currentIndex].word);
-      uttr.lang = "en-US";
-      speechSynthesis.cancel();
-      speechSynthesis.speak(uttr);
+      speakWord(filteredWords[currentIndex].word);
     });
 
-    document.getElementById("next-btn").addEventListener("click", () => {
-      if (filteredWords.length === 0) return;
-      currentIndex = (currentIndex + 1) % filteredWords.length;
-      showingAnswer = false;
-      renderCard();
-    });
-
-    document.getElementById("prev-btn").addEventListener("click", () => {
-      if (filteredWords.length === 0) return;
-      currentIndex = (currentIndex - 1 + filteredWords.length) % filteredWords.length;
-      showingAnswer = false;
-      renderCard();
-    });
-
+    document.getElementById("next-btn").addEventListener("click", goNext);
+    document.getElementById("prev-btn").addEventListener("click", goPrev);
     document.getElementById("shuffle-btn").addEventListener("click", () => {
       for (let i = filteredWords.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -426,13 +710,81 @@
       }
       currentIndex = 0;
       showingAnswer = false;
-      renderCard();
+      render();
     });
 
     searchInput.addEventListener("input", applyFilter);
     posFilter.addEventListener("change", applyFilter);
+    dueOnlyEl.addEventListener("change", applyFilter);
 
-    loadDeck("general");
+    // キーボードショートカット（4択をテンポよく回す）
+    document.addEventListener("keydown", (e) => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      if (currentMode === "quiz" && !quizAnswered && ["1", "2", "3", "4"].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (currentOptions[idx]) handleQuizAnswer(idx, filteredWords[currentIndex]);
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (currentMode === "card") {
+          showingAnswer = !showingAnswer;
+          render();
+        } else if (quizAnswered) {
+          goNext();
+        }
+      }
+    });
+
+    document.getElementById("toggle-add-btn").addEventListener("click", () => {
+      addPanel.classList.toggle("open");
+    });
+
+    document.getElementById("submit-add-btn").addEventListener("click", async () => {
+      const deck = addDeckInput.value.trim();
+      const word = document.getElementById("add-word").value.trim();
+      const pos = document.getElementById("add-pos").value.trim();
+      const desc = document.getElementById("add-desc").value.trim();
+      const example = document.getElementById("add-example").value.trim();
+      const note = document.getElementById("add-note").value.trim();
+
+      if (!word) {
+        addStatus.textContent = "Please enter a word.";
+        return;
+      }
+      addStatus.textContent = "Sending...";
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "add", deck, word, pos, desc, example, note })
+        });
+        const result = await res.json();
+        if (!result.ok) {
+          addStatus.textContent = `Error: ${result.error}`;
+          return;
+        }
+        addStatus.textContent = `Added "${result.word}" to ${result.deck}.`;
+        ["add-word", "add-pos", "add-desc", "add-example", "add-note"].forEach(id => {
+          document.getElementById(id).value = "";
+        });
+
+        if (deck === currentDeck && DECK_URLS[deck]) {
+          allWords.push({
+            word,
+            posList: splitPos(pos),
+            desc,
+            descList: splitDesc(desc),
+            example,
+            note
+          });
+          applyFilter();
+        }
+      } catch (e) {
+        addStatus.textContent = `Failed: ${e.message}`;
+      }
+    });
+
+    syncProgress().finally(() => loadDeck("general"));
   </script>
 </body>
 </html>
