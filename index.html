@@ -656,6 +656,11 @@
 
       quizFeedbackEl.textContent = isCorrect ? "Correct!" : "Wrong — saved for early review";
       recordAnswer(currentDeck, target.word, isCorrect);
+	quizFeedbackEl.textContent = isCorrect ? "Correct!" : "Wrong — saved for early review";
+      recordAnswer(currentDeck, target.word, isCorrect);
+      const updatedStat = getStat(currentDeck, target.word);
+      document.getElementById("progress").textContent =
+        `${currentIndex + 1} / ${filteredWords.length}  (✓${updatedStat.correct} / ×${updatedStat.wrong})`;
     }
 
     function goNext() {
