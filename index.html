@@ -308,47 +308,78 @@ function rowsToWords(rows) {
     .map(r => makeWord(r[iWord], r[iPos] || "", r[iDesc] || "", r[iSyn] || "", r[iEx] || "", r[iNote] || ""));
 }
 
+function getCachedCsv(deck) {
+  return localStorage.getItem(`wp_csv_${deck}`) || "";
+}
+
+function setCachedCsv(deck, csvText) {
+  try {
+    localStorage.setItem(`wp_csv_${deck}`, csvText);
+  } catch (e) {
+    console.warn("localStorage quota exceeded:", e);
+  }
+}
+
 async function fetchWords(deck) {
   const res = await fetch(DECK_URLS[deck]);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return rowsToWords(parseCSV(await res.text()));
+  const csv = await res.text();
+  return { csv, words: rowsToWords(parseCSV(csv)) };
 }
 
-// Load other decks in the background for synonym search
 function preloadOtherDecks() {
-  Object.keys(DECK_URLS).filter(d => !cache[d]).forEach(async d => {
-    try { cache[d] = await fetchWords(d); } catch (_) {}
+  Object.keys(DECK_URLS).filter(d => d !== currentDeck).forEach(async d => {
+    const localCsv = getCachedCsv(d);
+    if (localCsv && !cache[d]) {
+      cache[d] = rowsToWords(parseCSV(localCsv));
+    }
+    try {
+      const { csv, words } = await fetchWords(d);
+      if (csv !== localCsv) {
+        setCachedCsv(d, csv);
+        cache[d] = words;
+      }
+    } catch (_) {}
   });
 }
 
 async function loadDeck(deck) {
-	Object.keys(DECK_URLS).forEach(d => addDeckInput.add(new Option(d, d)));
-addDeckInput.value = currentDeck;
   currentDeck = deck;
   localStorage.setItem("wp_deck", deck);
   addDeckInput.value = deck;
   updateDeckButtons();
 
+  // 1. ローカル保存があれば即座に表示
+  const localCsv = getCachedCsv(deck);
+  if (!cache[deck] && localCsv) {
+    cache[deck] = rowsToWords(parseCSV(localCsv));
+  }
   if (cache[deck]) {
     setWords(cache[deck]);
-    return;
+  } else {
+    statusEl.textContent = `Loading ${deck}...`;
+    statusEl.style.display = "block";
+    appEl.style.display = "none";
   }
-  statusEl.textContent = `Loading ${deck}...`;
-  statusEl.style.display = "block";
-  appEl.style.display = "none";
+
+  // 2. 裏で最新CSVを取得し、差分があればローカル更新＋再描画
   try {
-    const words = await fetchWords(deck);
-    cache[deck] = words;
-    if (deck !== currentDeck) return;
-    setWords(words);
+    const { csv, words } = await fetchWords(deck);
+    if (csv !== localCsv) {
+      setCachedCsv(deck, csv);
+      cache[deck] = words;
+      if (deck === currentDeck) {
+        setWords(words);
+      }
+    }
     preloadOtherDecks();
   } catch (e) {
-    statusEl.textContent = `Failed to load ${deck}: ${e.message}`;
-    console.error(e);
+    if (!cache[deck]) {
+      statusEl.textContent = `Failed to load ${deck}: ${e.message}`;
+      console.error(e);
+    }
   }
-}
-
-function setWords(words) {
+}function setWords(words) {
   allWords = words;
   if (allWords.length === 0) {
     statusEl.textContent = `No words found in "${currentDeck}".`;
