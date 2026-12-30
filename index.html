@@ -365,20 +365,29 @@ function setWords(words) {
 }
 
 function applyFilter() {
-  const q = searchInput.value.toLowerCase().trim();
+  const raw = searchInput.value.trim();
   const pos = posFilter.value;
   const now = Date.now();
+  let matcher = () => true;
+  if (raw) {
+    try {
+      const re = new RegExp(raw, "i");
+      matcher = w => [w.word, w.desc, w.synonym, w.note].some(t => re.test(t));
+    } catch (_) {
+      const q = raw.toLowerCase();
+      matcher = w => [w.word, w.desc, w.synonym, w.note].some(t => t.toLowerCase().includes(q));
+    }
+  }
 
   filteredWords = shuffleArray(allWords.filter(w =>
     (!pos || w.posList.includes(pos)) &&
-    (!q || [w.word, w.desc, w.synonym, w.note].some(t => t.toLowerCase().includes(q))) &&
+    matcher(w) &&
     (!dueOnlyEl.checked || getStat(currentDeck, w.word).nextReview <= now)
   ));
   currentIndex = 0;
   showingAnswer = false;
   render();
 }
-
 // Avoid options with identical meanings
 function buildQuizOptions(target) {
   const seen = new Set([target.desc]);
