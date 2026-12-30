@@ -1,583 +1,1135 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Practice</title><style>*{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#fff;color:#000;margin:0;padding:16px;display:flex;justify-content:center}.container{width:100%;max-width:640px}header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;border-bottom:1px solid #000;padding-bottom:8px}h1{font-size:1.2rem;margin:0}.header-right{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tabs{display:flex;gap:4px}.tab-btn{border:1px solid #000;background:#fff;color:#000;padding:4px 10px;font-size:.85rem;cursor:pointer}.tab-btn.active{background:#000;color:#fff}.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}input[type=search],input[type=text],select,textarea{padding:6px 10px;border:1px solid #000;font-size:.9rem;background:#fff;color:#000;font-family:inherit}input[type=search]{flex:1;min-width:140px}.check-label{font-size:.82rem;display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}.badge{display:inline-block;font-size:.72rem;padding:2px 6px;border:1px solid #000;background:#fff}.card{position:relative;border:1px solid #000;padding:48px 20px 32px;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;user-select:none;margin-bottom:12px}.card.quiz-mode{cursor:default;min-height:150px;padding:48px 20px 24px}.card-meta{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.pos-badges{display:flex;flex-wrap:wrap;gap:4px;text-align:left;align-items:center}.card-word{font-size:1.8rem;font-weight:700;word-break:break-word}.card-desc{font-size:1.15rem;font-weight:700;white-space:pre-wrap;word-break:break-word;width:100%}.desc-group{margin-bottom:10px;text-align:center}.desc-group:last-child{margin-bottom:0}.desc-group-pos{display:inline-block;font-size:.72rem;font-weight:400;border:1px solid #000;padding:0 5px;margin-bottom:3px}.desc-group-text{font-size:1.15rem;font-weight:700;white-space:pre-wrap;word-break:break-word}.card-extra{margin-top:12px;font-size:.88rem;color:#333;white-space:pre-wrap}.card-hint{font-size:.8rem;color:#666;margin-top:14px}.quiz-options{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px}.quiz-opt-btn{width:100%;text-align:left;padding:12px 14px;border:1px solid #000;background:#fff;color:#000;font-size:.95rem;cursor:pointer;display:flex;gap:10px;align-items:baseline}.quiz-opt-btn:hover:not(:disabled){background:#f2f2f2}.quiz-opt-btn:disabled{cursor:default}.quiz-opt-btn.correct{background:#000;color:#fff;font-weight:700}.quiz-opt-btn.wrong{background:#eee;color:#666;text-decoration:line-through}.opt-key{font-size:.8rem;opacity:.7;min-width:16px}.quiz-feedback{text-align:center;font-size:.9rem;min-height:22px;margin-bottom:8px;font-weight:700}.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}button.btn{background:#000;color:#fff;border:1px solid #000;padding:8px 18px;font-size:.9rem;cursor:pointer}button.btn.secondary{background:#fff;color:#000}.speak-btn{margin-left:auto;background:#fff;border:1px solid #000;padding:4px 10px;font-size:.8rem;cursor:pointer;color:#000;white-space:nowrap}#add-status,#status,.progress{text-align:center;font-size:.82rem;color:#333;margin-top:10px}.add-panel{border:1px solid #000;padding:12px;margin-bottom:14px;display:none}.add-panel.open{display:block}.form-grid{display:grid;grid-template-columns:1fr;gap:8px}.form-row{display:flex;flex-direction:column;gap:3px}.form-row label{font-size:.78rem;color:#333}</style></head><body><div class="container"><header><h1>Word Practice</h1><div class="header-right"><div class="tabs"><button class="tab-btn" id="deck-general">general</button><button class="tab-btn" id="deck-eiken1">eiken1</button></div><div class="tabs"><button class="tab-btn" id="mode-card">Card</button><button class="tab-btn" id="mode-quiz">4-Choice</button></div><button class="tab-btn" id="toggle-add-btn">+ Add</button></div></header><div class="add-panel" id="add-panel"><div class="form-grid"><div class="form-row"><label for="add-deck">Sheet / Deck name</label><input type="text" id="add-deck" value="general"></div><div class="form-row"><label for="add-word">word *</label><input type="text" id="add-word" placeholder="e.g. dearth"></div><div class="form-row"><label for="add-pos">Part of Speech (comma-separated)</label><input type="text" id="add-pos" placeholder="e.g. noun, verb"></div><div class="form-row"><label for="add-desc">description (use ; between POS meanings)</label><textarea id="add-desc" rows="2" placeholder="e.g. 不足；欠乏する"></textarea></div><div class="form-row"><label for="add-synonym">synonym</label><input type="text" id="add-synonym" placeholder="Optional (comma-separated)"></div><div class="form-row"><label for="add-example">example</label><input type="text" id="add-example" placeholder="Optional"></div><div class="form-row"><label for="add-note">notable note</label><input type="text" id="add-note" placeholder="Optional"></div><div class="controls"><button class="btn" id="submit-add-btn" type="button">Add to Sheet</button></div><div id="add-status"></div></div></div><div id="status">Loading spreadsheet...</div><div id="app" style="display:none"><div class="toolbar"><input type="search" id="search-input" placeholder="Search word, description, synonym, or note"><select id="pos-filter"><option value="">All POS</option></select><label class="check-label" title="Show only words due for review or not yet learned"><input type="checkbox" id="due-only"> Due only</label></div><div class="card" id="card"><div class="card-meta"><div class="pos-badges" id="card-pos"></div><button class="speak-btn" id="speak-btn" type="button">Speak</button></div><div id="card-main"></div><div class="card-extra" id="card-extra"></div><div class="card-hint" id="card-hint">Tap to show answer</div></div><div id="quiz-area" style="display:none"><div class="quiz-options" id="quiz-options"></div><div class="quiz-feedback" id="quiz-feedback"></div></div><div class="controls"><button class="btn secondary" id="prev-btn">Prev</button><button class="btn" id="next-btn">Next</button><button class="btn secondary" id="shuffle-btn">Shuffle</button></div><div class="progress" id="progress"></div></div></div><script>const GAS_URL = "https://script.google.com/macros/s/AKfycbx0EOvPF1QBoiSM6yF2k0wt4_7bN63FkEYou56waav4jikRNxkijUtdH-ZS3bGfn_EU0Q/exec";
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>音ゲー</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--paper:#edf2f5;--grid:#cfdbe2;--grid2:#b4c5d0;--ink:#15314a;--muted:#6b8294;--judge:#0a8f7e;--note:#d6246e;--gold:#d99a00;--card:#fbfdfe;--don:#e5484d;--ka:#2f7fd8;--both:#d99a00;--hold:#e67e22;--onc:#fff;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0f1f2a;--grid:#1c3342;--grid2:#2a4a5e;--ink:#dcebf5;--muted:#85a1b4;--judge:#3fdcc2;--note:#ff6196;--gold:#ffd23f;--card:#172c3a;--don:#ff6b6b;--ka:#5aa9ff;--both:#ffd23f;--hold:#f39c12;--onc:#0f1f2a;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0f1f2a;--grid:#1c3342;--grid2:#2a4a5e;--ink:#dcebf5;--muted:#85a1b4;--judge:#3fdcc2;--note:#ff6196;--gold:#ffd23f;--card:#172c3a;--don:#ff6b6b;--ka:#5aa9ff;--both:#ffd23f;--hold:#f39c12;--onc:#0f1f2a;color-scheme:dark}
+/* 画面の大きさに合わせて基準サイズが変わる（rem基準）。設定の「UIの大きさ」で倍率を掛ける */
+html{font-size:calc(clamp(15px,calc(.45vw + .95vh + 5px),30px) * var(--uis,1));scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+*{box-sizing:border-box}
+canvas{display:block;width:100%;height:100%}
+[hidden]{display:none!important}
+button{font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:.35rem;padding:.5rem .8rem;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:.5rem;transition:transform .08s,background .12s}
+button:hover{background:var(--grid)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--judge);outline-offset:2px}
+button:disabled{opacity:.55;cursor:not-allowed}
+small{color:var(--muted)}
+:root{--bar:color-mix(in srgb,var(--card) 90%,transparent)}
 
-    const DECK_URLS = {
-      general: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQRyxRjKHh1Ty9jZcr7vggFt6TxbF3oKtV0IzPHMVFpTPDu2hiSrLkOWByq_PA_Lm9PsDBFRAg9xYN3/pub?gid=1146289807&single=true&output=csv",
-      eiken1: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQRyxRjKHh1Ty9jZcr7vggFt6TxbF3oKtV0IzPHMVFpTPDu2hiSrLkOWByq_PA_Lm9PsDBFRAg9xYN3/pub?gid=1249329882&single=true&output=csv"
-    };
+/* ===== プレイ中のHUD ===== */
+#prog{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:.3rem;background:color-mix(in srgb,var(--ink) 15%,transparent);z-index:5}
+#progb{display:block;height:100%;width:0;background:var(--judge)}
+#hud{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);display:flex;justify-content:space-between;align-items:flex-start;padding:1rem 1.3rem;pointer-events:none;z-index:5}
+#formula{font-weight:700;font-size:1.3rem;max-width:55vw;word-break:break-all;opacity:.85}
+#hr{text-align:right}
+#score{font-weight:800;font-size:2.8rem;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#acc{font-weight:700;font-size:1.2rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:.2rem}
+#keys{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);display:flex;gap:.5rem;padding:.5rem .8rem .8rem;z-index:5}
+.key{flex:1;height:5.5rem;border:2px solid var(--ink);border-radius:.5rem;background:linear-gradient(color-mix(in srgb,var(--c) 22%,var(--card)),var(--card));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;touch-action:none;transition:transform .05s,background .05s}
+.key b{font-size:1.5rem;color:var(--c)}
+.key small{font-size:.85rem}
+.key.down{background:var(--c);transform:translateY(.2rem)}
+.key.down b,.key.down small{color:var(--onc)}
 
-    const INTERVAL_DAYS = [0, 1, 3, 7, 14, 30, 60];
+/* ===== 曲選択画面 ===== */
+#select{position:fixed;inset:0;pointer-events:none;z-index:10}
+#select>*{pointer-events:auto}
+#topbar{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + .6rem) 1rem .9rem;display:flex;justify-content:center;gap:.5rem;background:linear-gradient(var(--bar) 60%,transparent);pointer-events:none}
+#topbar button{pointer-events:auto;min-width:9rem;font-weight:700;border-radius:2rem}
+#topbar button.on{background:var(--ink);color:var(--paper)}
+#infoPanel{position:absolute;left:1rem;top:4.3rem;bottom:5.4rem;width:min(26rem,36vw);background:var(--bar);backdrop-filter:blur(6px);border:2px solid var(--ink);border-radius:.6rem;box-shadow:.3rem .3rem 0 var(--ink);padding:1rem;display:flex;flex-direction:column;gap:.8rem;overflow:hidden}
+#hrTitle{font-size:1.5rem;font-weight:800;word-break:break-all;line-height:1.25}
+#hrSub{color:var(--muted);font-size:.9rem;margin-top:.2rem}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem}
+.mybest{display:flex;justify-content:space-between;align-items:baseline;padding:.5rem .8rem;border:2px solid var(--judge);border-radius:.4rem;background:color-mix(in srgb,var(--judge) 12%,transparent)}
+.mybest small{font-weight:700;letter-spacing:.08em}
+.mybest b{font-size:1.4rem;font-variant-numeric:tabular-nums}
+.tile{background:var(--paper);border:2px solid var(--ink);border-radius:.4rem;padding:.45rem .3rem;text-align:center}
+.tile small{display:block;font-size:.7rem;letter-spacing:.06em}
+.tile b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.tile.c-i b{color:var(--don)}.tile.c-e b{color:var(--ka)}.tile.c-b b{color:var(--both)}.tile.c-h b{color:var(--hold)}
+.lbh{font-size:.8rem;font-weight:700;color:var(--muted);letter-spacing:.1em;border-bottom:2px solid var(--judge);padding-bottom:.25rem}
+#hrBody{flex:1;min-height:0;overflow-y:auto}
+.rl{margin:0;padding:0;list-style:none;display:grid;gap:.3rem}
+.rl li{display:grid;grid-template-columns:2rem 1fr auto 2.2rem;gap:.5rem;align-items:center;padding:.35rem .5rem;border-radius:.3rem;background:color-mix(in srgb,var(--ink) 6%,transparent);font-size:.95rem}
+.rl li.me{outline:2px solid var(--judge)}
+.rl li>span:first-child{font-weight:800;color:var(--muted)}
+.rl li>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rl b{font-variant-numeric:tabular-nums}
+.rl i{font-style:normal;font-weight:800;text-align:center}
+.rk-SS,.rk-S{color:var(--gold)}.rk-A{color:var(--judge)}.rk-B{color:var(--ka)}.rk-C{color:var(--hold)}.rk-D{color:var(--note)}
+.empty{color:var(--muted);font-size:.9rem;line-height:1.6}
+#carousel{position:absolute;right:1rem;top:4.3rem;bottom:5.4rem;width:min(30rem,44vw);overflow-y:auto;overflow-x:hidden;padding:.4rem .2rem .4rem 0;scrollbar-width:thin}
+.card{width:100%;display:block;text-align:left;position:relative;padding:.7rem 4.2rem .7rem 1.1rem;margin:0 0 .5rem;border-left:.55rem solid var(--grid2);background:var(--bar);backdrop-filter:blur(4px);transform:translateX(1.8rem);opacity:.88}
+.card:hover{transform:translateX(.9rem);opacity:1;background:var(--card)}
+.card.sel{transform:translateX(0);opacity:1;border-left-color:var(--note);background:var(--card);box-shadow:.3rem .3rem 0 var(--ink)}
+.card .t{font-weight:800;font-size:1.2rem;word-break:break-all;line-height:1.25}
+.card .s{font-size:.8rem;color:var(--muted);margin-top:.15rem}
+.card .bd{position:absolute;right:.9rem;top:50%;transform:translateY(-50%);font-weight:800;font-size:1.05rem;text-align:right;line-height:1.1}
+.card .bd small{display:block;font-size:.65rem}
+.form{background:var(--bar);backdrop-filter:blur(6px);border:2px solid var(--ink);border-radius:.6rem;box-shadow:.3rem .3rem 0 var(--ink);padding:1rem;display:grid;gap:.7rem}
+.form label.l{display:flex;gap:.7rem;align-items:center;color:var(--muted)}
+.form input[type=text]{font:inherit;font-weight:700;font-size:1.2rem;padding:.55rem .7rem;border:2px solid var(--ink);border-radius:.35rem;background:var(--paper);color:var(--ink);-webkit-user-select:text;user-select:text;width:100%}
+.form input[type=range]{flex:1;accent-color:var(--judge)}
+#err{color:var(--note);min-height:1.1em;font-size:.85rem}
+.fh{font-weight:700;font-size:.85rem;color:var(--muted);letter-spacing:.06em}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chips button{padding:.3rem .8rem;border-radius:2rem;font-size:.9rem}
+.layers{display:grid;gap:.5rem}
+.layer{border:2px solid var(--ink);border-radius:.4rem;padding:.6rem;display:grid;gap:.45rem;background:var(--paper)}
+.layer .r{display:flex;justify-content:space-between;align-items:center}
+.layer .x{padding:.1rem .6rem}
+.layer label{display:flex;gap:.5rem;align-items:center;font-size:.9rem;color:var(--muted)}
+.layer label input{flex:1;accent-color:var(--judge)}
+.seg{display:flex;flex-wrap:wrap;gap:.3rem}
+.seg button{padding:.25rem .65rem;font-size:.85rem}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.form summary{cursor:pointer;color:var(--muted);font-size:.9rem;margin-bottom:.4rem}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem}
+.kp button{padding:.4rem .2rem;font-weight:700}
+#botbar{position:absolute;left:0;right:0;bottom:0;padding:.7rem 1rem calc(env(safe-area-inset-bottom,0px) + .7rem);display:flex;align-items:center;gap:.6rem;background:linear-gradient(transparent,var(--bar) 35%)}
+#botbar .sp{flex:1}
+.chip{display:flex;align-items:center;gap:.4rem;border:2px solid var(--ink);border-radius:2rem;padding:.45rem .9rem;background:var(--card);cursor:pointer;font-weight:700}
+.chip input{accent-color:var(--judge);width:1.05rem;height:1.05rem}
+#playBtn{background:var(--judge);color:var(--onc);font-weight:800;font-size:1.4rem;padding:.6rem 2.6rem;border-radius:2rem;letter-spacing:.08em;box-shadow:.2rem .2rem 0 var(--ink)}
+#playBtn:hover{background:var(--judge);transform:translateY(-.1rem)}
+@media (max-width:760px){
+ #infoPanel{display:none}
+ #carousel{left:.6rem;right:.6rem;width:auto;top:auto;height:52vh;bottom:5rem}
+ #topbar button{min-width:0;flex:1}
+ .card{transform:none}.card:hover{transform:none}
+ #playBtn{padding:.6rem 1.5rem}
+}
 
-    const cache = {};
-    let progressMap = JSON.parse(localStorage.getItem("wp_progress_map") || "{}");
+/* ===== オーバーレイ ===== */
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:1rem;background:color-mix(in srgb,var(--paper) 82%,transparent);backdrop-filter:blur(3px);overflow:auto;z-index:30}
+.panel{margin:auto;background:var(--card);border:2px solid var(--ink);border-radius:.6rem;padding:1.4rem 1.6rem;width:min(34rem,100%);box-shadow:.4rem .4rem 0 var(--ink)}
+h2{margin:0 0 .8rem;font-size:1.4rem;letter-spacing:.08em}
+.stack{display:grid;gap:.6rem}
+.row{display:flex;gap:.6rem;margin-top:1rem}.row button{flex:1}
+.sg{display:grid;gap:1rem}
+.sl{display:grid;gap:.3rem}.sl>span{font-weight:700}
+.sub{display:block;font-size:.75rem;color:var(--muted)}
+.ctl{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.ctl button{padding:.35rem .8rem}
+.ctl button.on{background:var(--ink);color:var(--paper)}
+.ctl input[type=range]{flex:1;min-width:8rem;accent-color:var(--judge)}
+.val{min-width:4.5em;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.res{width:min(58rem,100%);margin:auto;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:1.5rem;align-items:center}
+#rrank{font-size:clamp(8rem,22vw,16rem);font-weight:900;line-height:1;text-align:center;text-shadow:.15rem .15rem 0 var(--ink)}
+#rf{font-weight:800;font-size:1.4rem;word-break:break-all}
+#rs{font-size:3.6rem;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.rt{display:flex;gap:2rem;margin:.3rem 0 .8rem}.rt small{display:block;font-size:.7rem;letter-spacing:.1em}.rt b{font-size:1.5rem}
+.rj{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;margin-bottom:.8rem}
+.rj div{background:var(--card);border:2px solid var(--ink);border-radius:.4rem;padding:.4rem .2rem;text-align:center}
+.rj small{display:block;font-size:.6rem;letter-spacing:.04em}.rj b{font-size:1.3rem}
+.nick{display:flex;gap:.5rem;margin:.6rem 0 .3rem}
+.nick input{font:inherit;padding:.45rem .6rem;border:2px solid var(--ink);border-radius:.35rem;background:var(--paper);color:var(--ink);-webkit-user-select:text;user-select:text;flex:1;min-width:0}
+.nick button{flex:none}
+#rankList{max-height:13rem;overflow-y:auto;margin-top:.4rem}
+@media (max-width:760px){.res{grid-template-columns:1fr}#rrank{font-size:7rem}#rs{font-size:2.6rem}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
 
-    // localStorage から前回の選択状態を復元
-    let currentDeck = localStorage.getItem("wp_deck");
-    if (!DECK_URLS[currentDeck]) currentDeck = "general";
+<div id="prog" hidden><i id="progb"></i></div>
+<div id="hud" hidden>
+ <div id="formula"></div>
+ <div id="hr"><div id="score">0000000</div><div id="acc">100.00%</div></div>
+</div>
+<div id="keys" hidden>
+ <div class="key" id="padI" style="--c:var(--don)"><b>ドン</b><small></small></div>
+ <div class="key" id="padE" style="--c:var(--ka)"><b>カッ</b><small></small></div>
+</div>
 
-    let currentMode = localStorage.getItem("wp_mode");
-    if (currentMode !== "card" && currentMode !== "quiz") currentMode = "card";
+<!-- 曲選択 -->
+<div id="select">
+ <div id="topbar">
+  <button id="tabPublic" class="on">みんなの式</button>
+  <button id="tabCreate">式を作る</button>
+ </div>
+ <aside id="infoPanel">
+  <div><div id="hrTitle">y = sin x</div><div id="hrSub"></div></div>
+  <div class="tiles">
+   <div class="tile"><small>ノーツ</small><b id="tNotes">–</b></div>
+   <div class="tile c-i"><small>ドン</small><b id="tI">–</b></div>
+   <div class="tile c-e"><small>カッ</small><b id="tE">–</b></div>
+   <div class="tile c-b"><small>同時</small><b id="tB">–</b></div>
+   <div class="tile c-h"><small>長押し</small><b id="tH">–</b></div>
+  </div>
+  <div class="mybest"><small>自己ベスト</small><b id="tBest">–</b></div>
+  <div class="lbh">RANKING</div>
+  <div id="hrBody"><ol class="rl" id="hrList"></ol><div class="empty" id="hrEmpty"></div></div>
+ </aside>
+ <section id="carousel">
+  <div id="panePublic"><div id="userChartsList"></div></div>
+  <div id="paneCreate" hidden>
+   <div class="form">
+    <div class="fh">波</div>
+    <div class="layers" id="layers"></div>
+    <button id="addLayer">＋ もう1つ波を重ねる</button>
+    <div class="fh">できあがりの式</div>
+    <input id="expr" type="text" value="sin(x)" spellcheck="false" autocomplete="off" aria-label="y = f(x) の式">
+    <details><summary>キーで入力する</summary><div class="kp" id="keypad"></div></details>
+    <label class="l">速さ <input id="spd" type="range" min="1.5" max="6" step="0.1" value="3.4"></label>
+    <small id="err"></small>
+   </div>
+  </div>
+ </section>
+ <footer id="botbar">
+  <button id="openSet">⚙ 設定</button>
+   <label class="chip"><input type="checkbox" id="holdChip" checked><span>長押し</span></label>
+  <button id="rndBtn" title="ランダム波">🎲 ランダム波</button>
+  <span class="sp"></span>
+  <button id="playBtn">▶ PLAY</button>
+ </footer>
+</div>
 
-    let allWords = [];
-    let filteredWords = [];
-    let currentIndex = 0;
-    let showingAnswer = false;
-    let quizAnswered = false;
-    let currentOptions = [];
+<!-- ポーズ -->
+<div class="ov" id="pause" hidden><div class="panel"><h2>PAUSE</h2><div class="stack">
+ <button id="pResume">続ける</button><button id="pRetry">リトライ</button><button id="pQuit">曲選択へ</button>
+</div></div></div>
 
-    const statusEl = document.getElementById("status");
-    const appEl = document.getElementById("app");
-    const deckGeneral = document.getElementById("deck-general");
-    const deckEiken1 = document.getElementById("deck-eiken1");
-    const modeCardBtn = document.getElementById("mode-card");
-    const modeQuizBtn = document.getElementById("mode-quiz");
-    const searchInput = document.getElementById("search-input");
-    const posFilter = document.getElementById("pos-filter");
-    const dueOnlyEl = document.getElementById("due-only");
-    const cardEl = document.getElementById("card");
-    const quizArea = document.getElementById("quiz-area");
-    const quizOptionsEl = document.getElementById("quiz-options");
-    const quizFeedbackEl = document.getElementById("quiz-feedback");
-    const addPanel = document.getElementById("add-panel");
-    const addDeckInput = document.getElementById("add-deck");
-    const addStatus = document.getElementById("add-status");
+<!-- リザルト -->
+<div class="ov" id="result" hidden><div class="res">
+ <div><div id="rrank">S</div></div>
+ <div>
+  <div id="rf"></div>
+  <div id="rs">0000000</div>
+  <div class="rt"><div><small>ACCURACY</small><b id="racc"></b></div><div><small>MAX COMBO</small><b id="rcombo"></b></div></div>
+  <div class="rj">
+   <div><small>PERFECT</small><b id="jP" style="color:var(--gold)"></b></div>
+   <div><small>GREAT</small><b id="jG" style="color:var(--judge)"></b></div>
+   <div><small>GOOD</small><b id="jO" style="color:var(--ka)"></b></div>
+   <div><small>BAD</small><b id="jB" style="color:var(--hold)"></b></div>
+   <div><small>MISS</small><b id="jM" style="color:var(--note)"></b></div>
+  </div>
+  <p id="rd" style="margin:0 0 .4rem;color:var(--muted)"></p>
+  <form id="rankForm" class="nick"><input id="rankName" type="text" maxlength="16" placeholder="名前（未入力なら「名無し」）" autocomplete="nickname"><button id="rankSubmit" type="submit">登録</button></form>
+  <small id="rankMsg" style="display:block;min-height:1.2em"></small>
+  <div id="rankWrap"><div class="lbh">RANKING TOP 10</div><ol id="rankList" class="rl"></ol></div>
+  <div class="row"><button id="again">リトライ</button><button id="back">曲選択へ</button></div>
+ </div>
+</div></div>
 
-    function updateModeButtons() {
-      modeCardBtn.classList.toggle("active", currentMode === "card");
-      modeQuizBtn.classList.toggle("active", currentMode === "quiz");
-    }
+<!-- 設定 -->
+<div class="ov" id="set" hidden><div class="panel"><h2>設定</h2><div class="sg" id="setbody"></div>
+<div class="row"><button id="setx">閉じる</button><button id="setr">初期設定に戻す</button></div></div></div>
 
-    function updateDeckButtons() {
-      deckGeneral.classList.toggle("active", currentDeck === "general");
-      deckEiken1.classList.toggle("active", currentDeck === "eiken1");
-    }
+<script>
+const GAS_URL='https://script.google.com/macros/s/AKfycbyFTmvwRFkW4RdsuxLFESe8TtzJzu_k1Y4VKJ3oBRCtRJeby4qk2V76FyfOPSUOafk5/exec';
+const DEFAULT_BG={label:'y = sin x',f:u=>Math.sin(u),speed:4};
+const $=id=>document.getElementById(id);
+const col=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
 
-    function shuffleArray(arr) {
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    }
+let WIN=0.2,PERFECT_MS=12;const LEAD=2.2,COUNT=32,BOTH_WIN=0.10;
+const cv=$('c'),ctx=cv.getContext('2d');
+let W=0,H=0,dpr=1,ui=1;
+function resize(){
+ dpr=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ ui=parseFloat(getComputedStyle(document.documentElement).fontSize)/16;
+}
+addEventListener('resize',resize);resize();
 
-    function getStat(deck, word) {
-      return progressMap[`${deck}::${word}`] || { correct: 0, wrong: 0, level: 0, nextReview: 0 };
-    }
+let state='menu',cur=DEFAULT_BG,previewCurve=null,previewNotes=[],previewStart=performance.now(),ampS=0,notes=[],startPerf=0,pauseAt=0;
+let scores=[],combo=0,maxCombo=0,tally={p:0,g:0,o:0,b:0,m:0},errs=[],judgeShow=null,comboBump=0,flash=-9,best={},audio=null;
+let held={i:0,e:0},lastResult=null,submitted=false,allRecords=[],dataLoaded=false,charts=[],selected=null,playsMap=null;
 
-    // 全シート横断で「同じ・近い意味」の単語を取得
-    function getSynonymsFor(targetItem) {
-      const result = new Set();
+/* ---------- 解析（ノーツ生成） ---------- */
+function analyze(c){
+ const f=safe(c.f),loc=u=>{let m=0;for(let k=u-3;k<=u+3;k+=0.1){const v=f(k);if(v===v)m=Math.max(m,Math.abs(v))}return m};
+ const d=u=>f(u+1e-4)-f(u-1e-4),raw=[],st=0.005,dd=u=>f(u+0.002)-2*f(u)+f(u-0.002);
+ let prev=d(st),prev2=dd(st);
+ for(let u=2*st;u<300&&raw.length<COUNT+14;u+=st){
+  const q=d(u);
+  if(prev*q<0){
+   let lo=u-st,hi=u;
+   for(let i=0;i<30;i++){const m=(lo+hi)/2;if(Math.sign(d(m))===Math.sign(prev))lo=m;else hi=m}
+   const um=(lo+hi)/2,v=f(um);
+   if(um>0.6&&Math.abs(v)>0.3*loc(um))raw.push({u:um,v,k:'e',t:um/SPD(c),state:0,score:0});
+  }
+  if(useInfl()){const q2=dd(u);if(prev2*q2<0){let lo=u-st,hi=u;for(let i=0;i<30;i++){const m=(lo+hi)/2;if(Math.sign(dd(m))===Math.sign(prev2))lo=m;else hi=m}const um=(lo+hi)/2,l=loc(um);if(um>0.6&&l>0&&Math.abs(d(um))/2e-4>0.25*l)raw.push({u:um,v:f(um),k:'i',t:um/SPD(c),state:0,score:0})}prev2=q2}
+  prev=q;
+ }
+ raw.sort((a,b)=>a.t-b.t);
+ const out=[];
+ for(let i=0;i<raw.length;i++){
+  const n=raw[i],nx=raw[i+1];
+  if(nx&&n.k!==nx.k&&Math.abs(nx.t-n.t)<0.18){
+   out.push({u:(n.u+nx.u)/2,v:(n.v+nx.v)/2,k:'b',t:(n.t+nx.t)/2,state:0,score:0,hitI:null,hitE:null});
+   i++;
+  }else out.push(n);
+ }
+ const list=out.slice(0,COUNT);
+ if(S.hold){
+  for(let i=0;i<list.length-1;i++){
+   const n=list[i],nx=list[i+1],gap=nx.t-n.t;
+   if(n.k!=='b'&&gap>0.85&&i%3===1){
+    n.k='h';n.endT=nx.t-0.25;n.endU=n.endT*SPD(c);n.holding=false;n.startScore=0;
+   }
+  }
+ }
+ return {out:list};
+}
+const songTime=()=>((state==='pause'?pauseAt:performance.now())-startPerf)/1000-LEAD;
+const safe=f=>u=>{const v=f(u);return Math.abs(v)<1e6?v:NaN};
+const SPD=c=>c.speed*0.72*S.spd,useInfl=()=>true;
+function shape(x,y,k){
+ const u=ui;
+ if(k==='e'){ctx.moveTo(x,y-17*u);ctx.lineTo(x+14*u,y);ctx.lineTo(x,y+17*u);ctx.lineTo(x-14*u,y);ctx.closePath()}
+ else if(k==='b'){ctx.arc(x,y,15*u,0,7);ctx.moveTo(x,y-20*u);ctx.lineTo(x+17*u,y);ctx.lineTo(x,y+20*u);ctx.lineTo(x-17*u,y);ctx.closePath()}
+ else ctx.arc(x,y,12*u,0,7);
+}
+function compile(src){
+ const s=src.normalize('NFKC').toLowerCase().replace(/÷/g,'/').replace(/^\s*y\s*=/,'').replace(/π/g,'pi').replace(/[×·]/g,'*').replace(/[−–]/g,'-').replace(/\s+/g,'');
+ const toks=s.match(/sin|cos|tan|abs|sqrt|exp|log|pi|x|e|\d*\.?\d+|[-+*\/^()]/g)||[];
+ if(!toks.length||toks.join('')!==s)throw 0;
+ const F={sin:Math.sin,cos:Math.cos,tan:Math.tan,abs:Math.abs,sqrt:Math.sqrt,exp:Math.exp,log:Math.log};
+ const isOp=t=>t&&/^(\d|\.|x$|pi$|e$)/.test(t),peek=()=>toks[i];let i=0;
+ function expr(){let l=term();while(peek()==='+'||peek()==='-'){const o=toks[i++],r=term(),a=l;l=o==='+'?x=>a(x)+r(x):x=>a(x)-r(x)}return l}
+ function term(){let l=unary();for(;;){const t=peek();if(t==='*'||t==='/'){i++;const r=unary(),a=l;l=t==='*'?x=>a(x)*r(x):x=>a(x)/r(x)}else if(t&&(isOp(t)||t==='('||F[t])){const r=power(),a=l;l=x=>a(x)*r(x)}else return l}}
+ function unary(){if(peek()==='-'){i++;const a=unary();return x=>-a(x)}if(peek()==='+'){i++;return unary()}return power()}
+ function power(){const b=atom();if(peek()==='^'){i++;const e=unary();return x=>Math.pow(b(x),e(x))}return b}
+ function atom(){const t=toks[i++];if(t===undefined)throw 0;
+  if(t==='('){const v=expr();if(toks[i++]!==')')throw 0;return v}
+  if(t==='x')return x=>x;if(t==='pi')return()=>Math.PI;if(t==='e')return()=>Math.E;
+  if(/^[\d.]/.test(t)){const n=parseFloat(t);return()=>n}
+  if(F[t]){let a;if(peek()==='(')a=atom();else{a=atom();while(isOp(peek())){const r=atom(),p=a;a=x=>p(x)*r(x)}}const fn=F[t];return x=>fn(a(x))}
+  throw 0}
+ const f=expr();if(i<toks.length)throw 0;return f;
+}
+function checkExpr(raw){
+ let f;try{f=compile(raw)}catch(e){return '式が読み取れません。上のおすすめや、波を重ねる入力が簡単です'}
+ const g=safe(f);let ok=0,mx=-1e9,mn=1e9;
+ for(let u=0;u<20;u+=0.05){const v=g(u);if(v===v){ok++;mx=Math.max(mx,v);mn=Math.min(mn,v)}}
+ if(ok<320||mx-mn<1e-3)return 'グラフにならない式です';
+ return f;
+}
 
-      // 1. スプレッドシートの synonym 列に直接書かれたもの
-      if (targetItem.synonym) {
-        targetItem.synonym.split(/\s*[,、;；]\s*/).forEach(s => {
-          const t = s.trim();
-          if (t && t.toLowerCase() !== targetItem.word.toLowerCase()) result.add(t);
-        });
-      }
+/* ---------- 音 ---------- */
+function beep(freq,vol,dur){
+ if(!audio)return;
+ const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+ o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(Math.max(0.0001,vol*S.vol/0.7),t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ o.connect(g).connect(audio.destination);o.start(t);o.stop(t+dur);
+}
+let mel=null;
+const SCALES={pent:[0,2,4,7,9,12,14,16,19,21,24],minor:[0,3,5,7,10,12,15,17,19,22,24]};
+function melStart(){
+ if(!audio||!S.mel||mel)return;
+ const o=audio.createOscillator(),o2=audio.createOscillator(),g=audio.createGain(),g2=audio.createGain();
+ o.type='triangle';o2.type='sine';g.gain.value=0;g2.gain.value=0.5;
+ o.connect(g);o2.connect(g2);g2.connect(g);g.connect(audio.destination);
+ g.gain.setTargetAtTime(0.12*S.melv*S.vol/0.7,audio.currentTime,0.3);
+ o.start();o2.start();mel={o,o2,g};
+}
+function melStop(){
+ if(!mel||!audio)return;const m=mel;mel=null;
+ m.g.gain.setTargetAtTime(0,audio.currentTime,0.1);
+ setTimeout(()=>{try{m.o.stop();m.o2.stop()}catch(e){}},700);
+}
+function melSet(v){
+ if(!mel||!(v===v))return;
+ v=Math.max(-1,Math.min(1,v));
+ const semi=S.scale==='smooth'?(v+1)*12:SCALES[S.scale][Math.round((v+1)/2*(SCALES[S.scale].length-1))];
+ const f=261.63*Math.pow(2,semi/12),t=audio.currentTime;
+ mel.o.frequency.setTargetAtTime(f,t,0.025);mel.o2.frequency.setTargetAtTime(f/2,t,0.04);
+}
+function drum(k,vol){
+ if(!audio)return;
+ const t=audio.currentTime,g=audio.createGain(),v=Math.max(0.0001,vol*S.vol/0.7);
+ if(k==='b'){drum('i',vol*0.8);drum('e',vol*0.8);return}
+ if(k==='i'){
+  const o=audio.createOscillator();o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(55,t+0.12);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.18);
+  o.connect(g).connect(audio.destination);o.start(t);o.stop(t+0.2);
+ }else{
+  const n=Math.floor(audio.sampleRate*0.06),buf=audio.createBuffer(1,n,audio.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const s=audio.createBufferSource(),h=audio.createBiquadFilter();h.type='highpass';h.frequency.value=3500;
+  s.buffer=buf;g.gain.value=v*1.5;s.connect(h).connect(g).connect(audio.destination);s.start(t);
+ }
+}
 
-      // 2. 全デッキから意味（descList の各要素）が一致する別単語を検索
-      const targetMeanings = targetItem.descList
-        .map(m => m.replace(/[\s・]/g, "").toLowerCase())
-        .filter(Boolean);
+/* ---------- 判定・スコア ---------- */
+const GR=[['PERFECT','gold','p'],['GREAT','judge','g'],['GOOD','ka','o'],['BAD','hold','b']];
+const gradeOf=s=>s>=100?0:s>=80?1:s>=50?2:3;
+function hitScore(s,sub,dt){
+ scores.push(s);const g=gradeOf(s);tally[GR[g][2]]++;
+ combo=s>=80?combo+1:0;if(combo>maxCombo)maxCombo=combo;comboBump=performance.now();
+ if(dt!=null){errs.push({dt,at:performance.now(),g});if(errs.length>40)errs.shift()}
+ judgeShow={text:GR[g][0],color:GR[g][1],sub:sub||'',born:performance.now()};
+ updateHud();
+}
+function missNote(sub){
+ tally.m++;combo=0;judgeShow={text:'MISS',color:'note',sub:sub||'',born:performance.now()};updateHud();
+}
+const sumScores=()=>scores.reduce((a,b)=>a+b,0);
+const scoreNow=()=>Math.round(sumScores()/Math.max(1,notes.length)/100*1e6);
+function updateHud(){
+ const j=scores.length+tally.m;
+ $('score').textContent=String(scoreNow()).padStart(7,'0');
+ $('acc').textContent=(j?sumScores()/j:100).toFixed(2)+'%';
+}
+const baseScore=(ad)=>ad<=PERFECT_MS?100:Math.max(0,Math.round(100*(1-ad/(WIN*1000))));
+const early=dt=>(dt<0?'EARLY ':'LATE ')+Math.round(Math.abs(dt))+'ms';
 
-      if (targetMeanings.length > 0) {
-        Object.keys(cache).forEach(deckName => {
-          const words = cache[deckName] || [];
-          words.forEach(w => {
-            if (w.word.toLowerCase() === targetItem.word.toLowerCase()) return;
-            const otherMeanings = w.descList
-              .map(m => m.replace(/[\s・]/g, "").toLowerCase())
-              .filter(Boolean);
-            const matched = targetMeanings.some(tm => otherMeanings.includes(tm));
-            if (matched) {
-              const label = deckName === currentDeck ? w.word : `${w.word} (${deckName})`;
-              result.add(label);
-            }
-          });
-        });
-      }
+function tap(k){
+ if(state!=='play')return;
+ held[k]++;
+ $(k==='i'?'padI':'padE').classList.add('down');
+ flash=performance.now();
+ const t=songTime()-S.off/1000;let b=null;
+ for(const n of notes)if(n.state===0&&Math.abs(n.t-t)<WIN&&(!b||Math.abs(n.t-t)<Math.abs(b.t-t)))b=n;
+ if(!b){beep(180,0.05,0.08);return}
+ if(b.k==='h'){
+  const dt=(t-b.t)*1000;
+  b.holding=true;b.startScore=baseScore(Math.abs(dt));b.holdKey=k;b.state=3;b.startDt=dt;
+  drum('i',0.25);judgeShow={text:'HOLD',color:'hold',sub:'',born:performance.now()};
+  return;
+ }
+ if(b.k==='b'){
+  if(k==='i')b.hitI=t;else b.hitE=t;
+  if(b.hitI!==null&&b.hitE!==null){
+   const diff=Math.abs(b.hitI-b.hitE),dt=((b.hitI+b.hitE)/2-b.t)*1000,ad=Math.abs(dt);
+   const s=diff<=BOTH_WIN?baseScore(ad):Math.max(0,Math.round(60*(1-ad/(WIN*1000))));
+   b.state=1;b.score=s;drum('b',0.35);hitScore(s,'BOTH',dt);
+  }else drum(k,0.18);
+  return;
+ }
+ if(b.k!==k){b.state=2;beep(120,0.15,0.2);missNote('WRONG KEY');return}
+ const dt=(t-b.t)*1000,s=baseScore(Math.abs(dt));
+ b.state=1;b.score=s;drum(b.k,0.35);
+ hitScore(s,s===100?'':early(dt),dt);
+}
+function release(k){
+ held[k]=Math.max(0,held[k]-1);
+ if(!held[k])$(k==='i'?'padI':'padE').classList.remove('down');
+ if(state!=='play')return;
+ const t=songTime()-S.off/1000;
+ for(const n of notes){
+  if(n.k==='h'&&n.state===3&&n.holdKey===k){
+   const dt=(t-n.endT)*1000,ad=Math.abs(dt);
+   const endS=ad<=PERFECT_MS*2?100:Math.max(0,Math.round(100*(1-ad/(WIN*1500))));
+   const s=Math.round((n.startScore+endS)/2);
+   n.state=1;n.score=s;n.holding=false;drum('e',0.25);
+   hitScore(s,'HOLD',n.startDt);
+  }
+ }
+}
 
-      return Array.from(result);
-    }
+/* ---------- 画面遷移 ---------- */
+function showGameUI(b){$('hud').hidden=!b;$('prog').hidden=!b;$('keys').hidden=!b}
+function start(c){
+ audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+ if(audio.state==='suspended')audio.resume();
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+ countPlay(c);cur=c;ampS=0;notes=analyze(c).out;
+ scores=[];combo=0;maxCombo=0;tally={p:0,g:0,o:0,b:0,m:0};errs=[];judgeShow=null;held={i:0,e:0};
+ startPerf=performance.now();state='play';melStop();melStart();
+ $('select').hidden=true;$('result').hidden=true;$('pause').hidden=true;showGameUI(true);
+ $('formula').textContent=c.label;updateHud();$('progb').style.width='0';
+}
+function pauseGame(){
+ if(state!=='play')return;
+ state='pause';pauseAt=performance.now();melStop();$('pause').hidden=false;
+}
+function resumeGame(){
+ if(state!=='pause')return;
+ startPerf+=performance.now()-pauseAt;state='play';melStart();$('pause').hidden=true;
+ held={i:0,e:0};$('padI').classList.remove('down');$('padE').classList.remove('down');
+}
+function leaveToMenu(){
+ state='menu';melStop();$('pause').hidden=true;$('result').hidden=true;showGameUI(false);$('select').hidden=false;renderCards();
+ previewStart=performance.now();ampS=0;
+ if(!$('paneCreate').hidden)previewFromExpr();else rebuildPreviewNotes();
+}
+function finish(){
+ state='result';melStop();showGameUI(false);
+ const sum=sumScores(),avg=notes.length?sum/notes.length:0,score=Math.round(avg*1e4);
+ const rank=avg>=99?'SS':avg>=95?'S':avg>=85?'A':avg>=70?'B':avg>=50?'C':'D';
+ best[cur.label]=Math.max(best[cur.label]||0,avg);
+ $('rf').textContent=cur.label;
+ $('rs').textContent=String(score).padStart(7,'0');
+ $('rrank').textContent=rank;$('rrank').className='rk-'+rank;
+ $('racc').textContent=avg.toFixed(2)+'%';$('rcombo').textContent=maxCombo+'x';
+ $('jP').textContent=tally.p;$('jG').textContent=tally.g;$('jO').textContent=tally.o;$('jB').textContent=tally.b;$('jM').textContent=tally.m;
+ $('rd').textContent=meta(byLine(metaOf(cur)),playsLine(metaOf(cur)),'自己ベスト '+best[cur.label].toFixed(2)+'%');
+ prepareRankUI(avg,rank);
+ $('result').hidden=false;
+}
 
-    function buildExtrasText(item) {
-      const extras = [];
-      const syns = getSynonymsFor(item);
-      if (syns.length > 0) extras.push(`Synonym: ${syns.join(", ")}`);
-      if (item.example) extras.push(`Example: ${item.example}`);
-      if (item.note) extras.push(`Note: ${item.note}`);
-      return extras.join("\n");
-    }
+/* ---------- プレビュー・曲選択 ---------- */
+function rebuildPreviewNotes(){
+ const c=previewCurve||DEFAULT_BG;
+ previewNotes=analyze(c).out;previewStart=performance.now();
+ updateInfoPanel(c,previewNotes);
+}
+function setPreview(raw,speed){
+ const f=checkExpr(raw);if(typeof f==='string')return false;
+ previewCurve={label:'y = '+raw,f,speed:speed||+$('spd').value};ampS=0;rebuildPreviewNotes();return true;
+}
+function previewFromExpr(){
+ const raw=$('expr').value.replace(/^\s*y\s*=/i,'').trim(),f=checkExpr(raw);
+ if(typeof f==='string'){$('err').textContent=f;return false}
+ $('err').textContent='';
+ previewCurve={label:'y = '+raw,f,speed:+$('spd').value};ampS=0;rebuildPreviewNotes();return true;
+}
+function fmtDate(ts){
+ const d=new Date(ts);
+ if(isNaN(d))return String(ts||'').slice(0,10);
+ return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');
+}
+const metaOf=c=>charts.find(x=>x.chart_id===getChartId(c));
+const meta=(...a)=>a.filter(Boolean).join(' ・ ');
+const playsLine=m=>m&&m.plays!=null?m.plays+'回プレイ':'';
+function countPlay(c){
+ if(!playsMap)return;
+ const id=getChartId(c);playsMap[id]=(Number(playsMap[id])||0)+1;
+ const m=charts.find(x=>x.chart_id===id);if(m)m.plays=playsMap[id];
+ try{fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'play',chart_id:id,label:c.label}),keepalive:true}).catch(()=>{})}catch(e){}
+<script>
+(() => {
+  const esc = s => String(s).replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-    async function syncProgress() {
-      try {
-        const res = await fetch(`${GAS_URL}?action=progress`, {
-          method: "GET",
-          redirect: "follow"
-        });
-        const json = await res.json();
-        if (json.ok && json.progress) {
-          progressMap = { ...progressMap, ...json.progress };
-          localStorage.setItem("wp_progress_map", JSON.stringify(progressMap));
-        }
-      } catch (e) {
-        console.warn("Progress sync skipped:", e);
-      }
-    }
+  // 4択：同じ意味の選択肢を除き、HTMLとして解釈されないようにする
+  buildQuizOptions = target => {
+    const seen = new Set([target.desc]);
+    const unique = shuffleArray(allWords.filter(w => w.word !== target.word && w.desc))
+      .filter(w => !seen.has(w.desc) && seen.add(w.desc));
+    const samePos = unique.filter(w => w.posList.some(p => target.posList.includes(p)));
+    const pool = samePos.length >= 3 ? samePos : unique;
+    return shuffleArray([target, ...pool.slice(0, 3)])
+      .map(w => ({ ...w, desc: esc(w.desc) }));
+  };
 
-    function recordAnswer(deck, word, isCorrect) {
-      const key = `${deck}::${word}`;
-      const stat = { ...getStat(deck, word) };
-
-      if (isCorrect) {
-        stat.correct += 1;
-        stat.level = Math.min(stat.level + 1, INTERVAL_DAYS.length - 1);
-      } else {
-        stat.wrong += 1;
-        stat.level = 0;
-      }
-      const days = INTERVAL_DAYS[stat.level];
-      stat.nextReview = Date.now() + days * 24 * 60 * 60 * 1000;
-      stat.updatedAt = Date.now();
-
-      progressMap[key] = stat;
-      localStorage.setItem("wp_progress_map", JSON.stringify(progressMap));
-
-      fetch(GAS_URL, {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "record",
-          deck,
-          word,
-          correct: stat.correct,
-          wrong: stat.wrong,
-          level: stat.level,
-          nextReview: stat.nextReview
-        })
-      }).catch(err => console.warn("Failed to record progress:", err));
-    }
-
-    function parseCSV(text) {
-      const rows = [];
-      let row = [], cell = "", inQuotes = false;
-      for (let i = 0; i < text.length; i++) {
-        const c = text[i], n = text[i + 1];
-        if (c === '"') {
-          if (inQuotes && n === '"') { cell += '"'; i++; }
-          else inQuotes = !inQuotes;
-        } else if (c === ',' && !inQuotes) {
-          row.push(cell.trim()); cell = "";
-        } else if ((c === '\r' || c === '\n') && !inQuotes) {
-          if (c === '\r' && n === '\n') i++;
-          row.push(cell.trim());
-          if (row.some(x => x !== "")) rows.push(row);
-          row = []; cell = "";
-        } else {
-          cell += c;
-        }
-      }
-      if (cell || row.length > 0) {
-        row.push(cell.trim());
-        if (row.some(x => x !== "")) rows.push(row);
-      }
-      return rows;
-    }
-
-    function splitPos(raw) {
-      if (!raw) return [];
-      return raw.split(/\s*[,、]\s*/).map(s => s.trim()).filter(Boolean);
-    }
-
-    function splitDesc(raw) {
-      if (!raw) return [];
-      return raw.split(/\s*[；;]\s*/).map(s => s.trim()).filter(Boolean);
-    }
-
-    function rowsToWords(rows) {
-      let headerIdx = rows.findIndex(r => r.some(c => c.toLowerCase() === "word"));
-      if (headerIdx === -1) headerIdx = 0;
-
-      const header = rows[headerIdx].map(h => h.toLowerCase().replace(/\s+/g, " ").trim());
-      const col = (keywords, fallback) => {
-        const i = header.findIndex(h => keywords.some(k => h.includes(k)));
-        return i !== -1 ? i : fallback;
-      };
-
-      const iWord = col(["word"], 0);
-      const iPos = col(["part of speech", "pos"], 1);
-      const iDesc = col(["description", "meaning"], 2);
-      const iEx = col(["example"], 3);
-      const iNote = col(["note"], 5);
-      const iSyn = col(["synonym"], -1);
-
-      return rows.slice(headerIdx + 1)
-        .filter(r => r[iWord])
-        .map(r => {
-          const posRaw = r[iPos] || "";
-          const descRaw = r[iDesc] || "";
-          return {
-            word: r[iWord] || "",
-            posList: splitPos(posRaw),
-            desc: descRaw,
-            descList: splitDesc(descRaw),
-            synonym: iSyn !== -1 ? (r[iSyn] || "") : "",
-            example: r[iEx] || "",
-            note: r[iNote] || ""
-          };
-        });
-    }
-
-    // Synonymの横断検索用に他デッキも裏でキャッシュする
-    async function preloadOtherDecks() {
-      const otherDecks = Object.keys(DECK_URLS).filter(d => !cache[d]);
-      await Promise.all(otherDecks.map(async d => {
-        try {
-          const res = await fetch(DECK_URLS[d]);
-          if (!res.ok) return;
-          const text = await res.text();
-          cache[d] = rowsToWords(parseCSV(text));
-        } catch (_) {}
-      }));
-    }
-
-    async function loadDeck(deck, forceReload = false) {
-      currentDeck = deck;
-      localStorage.setItem("wp_deck", deck);
-      addDeckInput.value = deck;
-      updateDeckButtons();
-
-      if (!forceReload && cache[deck]) {
-        setWords(cache[deck], deck);
-        return;
-      }
-
-      statusEl.textContent = `Loading ${deck}...`;
-      statusEl.style.display = "block";
-      appEl.style.display = "none";
-
-      try {
-        const res = await fetch(DECK_URLS[deck]);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const text = await res.text();
-        const words = rowsToWords(parseCSV(text));
-        cache[deck] = words;
-        setWords(words, deck);
-        preloadOtherDecks();
-      } catch (e) {
-        statusEl.textContent = `Failed to load ${deck}: ${e.message}`;
-        console.error(e);
-      }
-    }
-
-    function setWords(words, deck) {
-      allWords = words;
-      if (allWords.length === 0) {
-        statusEl.textContent = `No words found in "${deck}".`;
-        statusEl.style.display = "block";
-        appEl.style.display = "none";
-        return;
-      }
-
-      posFilter.innerHTML = '<option value="">All POS</option>';
-      const posSet = new Set();
-      allWords.forEach(w => w.posList.forEach(p => posSet.add(p)));
-      Array.from(posSet).sort().forEach(p => {
-        const opt = document.createElement("option");
-        opt.value = p;
-        opt.textContent = p;
-        posFilter.appendChild(opt);
-      });
-
-      searchInput.value = "";
-      statusEl.style.display = "none";
-      appEl.style.display = "block";
-      applyFilter();
-    }
-
-    function applyFilter() {
-      const q = searchInput.value.toLowerCase().trim();
-      const pos = posFilter.value;
-      const dueOnly = dueOnlyEl.checked;
-      const now = Date.now();
-
-      filteredWords = allWords.filter(w => {
-        const matchPos = !pos || w.posList.includes(pos);
-        const matchQ = !q ||
-          w.word.toLowerCase().includes(q) ||
-          w.desc.toLowerCase().includes(q) ||
-          w.synonym.toLowerCase().includes(q) ||
-          w.note.toLowerCase().includes(q);
-        const stat = getStat(currentDeck, w.word);
-        const matchDue = !dueOnly || stat.nextReview <= now;
-        return matchPos && matchQ && matchDue;
-      });
-
-      // はじめからシャッフルされた状態にする
-      shuffleArray(filteredWords);
-
-      currentIndex = 0;
-      showingAnswer = false;
-      render();
-    }
-
-    function buildQuizOptions(target) {
-      const samePosPool = allWords.filter(w =>
-        w.word !== target.word &&
-        w.desc &&
-        w.posList.some(p => target.posList.includes(p))
-      );
-      const fallbackPool = allWords.filter(w => w.word !== target.word && w.desc);
-
-      const pool = samePosPool.length >= 3 ? [...samePosPool] : [...fallbackPool];
-      const distractors = [];
-      while (distractors.length < 3 && pool.length > 0) {
-        const idx = Math.floor(Math.random() * pool.length);
-        const picked = pool.splice(idx, 1)[0];
-        if (!distractors.some(d => d.desc === picked.desc)) {
-          distractors.push(picked);
-        }
-      }
-
-      return shuffleArray([target, ...distractors]);
-    }
-
-    function speakWord(text) {
-      const uttr = new SpeechSynthesisUtterance(text);
-      uttr.lang = "en-US";
-      speechSynthesis.cancel();
-      speechSynthesis.speak(uttr);
-    }
-
-    function render() {
-      const mainEl = document.getElementById("card-main");
-      const extraEl = document.getElementById("card-extra");
-      const posEl = document.getElementById("card-pos");
-      const hintEl = document.getElementById("card-hint");
-      const progressEl = document.getElementById("progress");
-      posEl.innerHTML = "";
-      mainEl.innerHTML = "";
-      extraEl.textContent = "";
-      quizFeedbackEl.textContent = "";
-
-      cardEl.classList.toggle("quiz-mode", currentMode === "quiz");
-      quizArea.style.display = currentMode === "quiz" ? "block" : "none";
-
-      if (filteredWords.length === 0) {
-        mainEl.textContent = dueOnlyEl.checked ? "All caught up for now." : "No matching words";
-        mainEl.className = "card-extra";
-        hintEl.textContent = "";
-        quizOptionsEl.innerHTML = "";
-        progressEl.textContent = `0 / ${allWords.length}`;
-        return;
-      }
-
-      const item = filteredWords[currentIndex];
-      const stat = getStat(currentDeck, item.word);
-
-      item.posList.forEach(p => {
-        const span = document.createElement("span");
-        span.className = "badge";
-        span.textContent = p;
-        posEl.appendChild(span);
-      });
-
-      if (currentMode === "quiz") {
-        mainEl.textContent = item.word;
-        mainEl.className = "card-word";
-        hintEl.textContent = "Choose 1–4 (keys 1-4)";
-        quizAnswered = false;
-        currentOptions = buildQuizOptions(item);
-        quizOptionsEl.innerHTML = "";
-
-        currentOptions.forEach((opt, idx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "quiz-opt-btn";
-          btn.innerHTML = `<span class="opt-key">${idx + 1}.</span><span>${opt.desc || "(no description)"}</span>`;
-          btn.addEventListener("click", () => handleQuizAnswer(idx, item));
-          quizOptionsEl.appendChild(btn);
-        });
-      } else {
-        if (showingAnswer) {
-          mainEl.className = "card-desc";
-          if (item.posList.length > 1 && item.posList.length === item.descList.length) {
-            item.posList.forEach((p, idx) => {
-              const group = document.createElement("div");
-              group.className = "desc-group";
-              group.innerHTML = `<div class="desc-group-pos">${p}</div><div class="desc-group-text">${item.descList[idx]}</div>`;
-              mainEl.appendChild(group);
-            });
-          } else {
-            mainEl.textContent = item.desc || "(no description)";
-          }
-          extraEl.textContent = buildExtrasText(item);
-          hintEl.textContent = "Tap to show word";
-        } else {
-          mainEl.textContent = item.word;
-          mainEl.className = "card-word";
-          hintEl.textContent = "Tap to show answer";
-        }
-      }
-
-      if (currentMode === "quiz" || !showingAnswer) {
-        speakWord(item.word);
-      }
-
-      progressEl.textContent = `${currentIndex + 1} / ${filteredWords.length}  (✓${stat.correct} / ×${stat.wrong})`;
-    }
-
-    function handleQuizAnswer(selectedIdx, target) {
-      if (quizAnswered) return;
-      quizAnswered = true;
-
-      const isCorrect = currentOptions[selectedIdx].word === target.word;
-      const buttons = quizOptionsEl.querySelectorAll(".quiz-opt-btn");
-
-      buttons.forEach((btn, idx) => {
-        btn.disabled = true;
-        if (currentOptions[idx].word === target.word) {
-          btn.classList.add("correct");
-        } else if (idx === selectedIdx && !isCorrect) {
-          btn.classList.add("wrong");
-        }
-      });
-
-      document.getElementById("card-extra").textContent = buildExtrasText(target);
-      document.getElementById("card-hint").textContent = "Press Next (or Enter)";
-
-      quizFeedbackEl.textContent = isCorrect ? "Correct!" : "Wrong — saved for early review";
-      recordAnswer(currentDeck, target.word, isCorrect);
-
-      const updatedStat = getStat(currentDeck, target.word);
-      document.getElementById("progress").textContent =
-        `${currentIndex + 1} / ${filteredWords.length}  (✓${updatedStat.correct} / ×${updatedStat.wrong})`;
-    }
-
-    function goNext() {
-      if (filteredWords.length === 0) return;
-      currentIndex = (currentIndex + 1) % filteredWords.length;
-      showingAnswer = false;
-      render();
-    }
-
-    function goPrev() {
-      if (filteredWords.length === 0) return;
-      currentIndex = (currentIndex - 1 + filteredWords.length) % filteredWords.length;
-      showingAnswer = false;
-      render();
-    }
-
-    modeCardBtn.addEventListener("click", () => {
-      currentMode = "card";
-      localStorage.setItem("wp_mode", "card");
-      updateModeButtons();
-      render();
+  // Cardモード用の「まだ／覚えた」ボタン
+  const rate = document.createElement("div");
+  rate.className = "controls";
+  rate.style.marginBottom = "8px";
+  [["まだ", false], ["覚えた", true]].forEach(([label, ok]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = ok ? "btn" : "btn secondary";
+    b.textContent = label;
+    b.addEventListener("click", () => {
+      recordAnswer(currentDeck, filteredWords[currentIndex].word, ok);
+      b.blur();
+      goNext();
     });
-    modeQuizBtn.addEventListener("click", () => {
-      currentMode = "quiz";
-      localStorage.setItem("wp_mode", "quiz");
-      updateModeButtons();
-      applyFilter();
-    });
+    rate.appendChild(b);
+  });
+  cardEl.after(rate);
 
-    deckGeneral.addEventListener("click", () => loadDeck("general"));
-    deckEiken1.addEventListener("click", () => loadDeck("eiken1"));
+  // 表示：品詞ごとの意味をエスケープし、ボタンの表示を切り替える
+  const originalRender = render;
+  render = () => {
+    const item = filteredWords[currentIndex];
+    if (item) {
+      const { posList, descList } = item;
+      item.posList = posList.map(esc);
+      item.descList = descList.map(esc);
+      try { originalRender(); }
+      finally { Object.assign(item, { posList, descList }); }
+    } else {
+      originalRender();
+    }
+    rate.style.display =
+      item && currentMode === "card" && showingAnswer ? "flex" : "none";
+  };
 
-    cardEl.addEventListener("click", () => {
-      if (currentMode !== "card" || filteredWords.length === 0) return;
-      showingAnswer = !showingAnswer;
-      render();
-    });
-
-    document.getElementById("speak-btn").addEventListener("click", (e) => {
+  // ボタンにフォーカスがあるときは、Enter／スペースでそのボタンを押す
+  window.addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && document.activeElement.tagName === "BUTTON") {
       e.stopPropagation();
-      if (filteredWords.length === 0) return;
-      speakWord(filteredWords[currentIndex].word);
-    });
+    }
+  }, true);
 
-    document.getElementById("next-btn").addEventListener("click", goNext);
-    document.getElementById("prev-btn").addEventListener("click", goPrev);
-    document.getElementById("shuffle-btn").addEventListener("click", () => {
-      shuffleArray(filteredWords);
-      currentIndex = 0;
-      showingAnswer = false;
-      render();
-    });
+  rate.style.display = "none";
+})();
+</script>
+}
+const byLine=m=>m&&m.firstName?'作成 '+m.firstName+' ・ '+fmtDate(m.firstTs):'';
+const getChartId=c=>'c:'+c.label.toLowerCase().replace(/^y\s*=\s*/,'').replace(/\s+/g,'');
+const rankedList=id=>allRecords.filter(r=>r.chart_id===id).sort((a,b)=>b.score-a.score).slice(0,10);
+function fillRanking(ol,id,hlName,hlScore){
+ ol.innerHTML='';
+ const list=rankedList(id);
+ list.forEach((it,i)=>{
+  const li=document.createElement('li');
+  if(hlName&&it.name===hlName&&Math.abs(it.score-hlScore)<0.05)li.className='me';
+  const a=document.createElement('span');a.textContent=i+1;
+  const n=document.createElement('span');n.textContent=it.name;
+  const s=document.createElement('b');s.textContent=Number(it.score).toFixed(2)+'%';
+  const r=document.createElement('i');r.textContent=it.rank;r.className='rk-'+it.rank;
+  li.append(a,n,s,r);ol.appendChild(li);
+ });
+ return list.length;
+}
+function updateInfoPanel(c,list){
+ $('hrTitle').textContent=c.label;
+ const cnt=k=>list.filter(n=>n.k===k).length;
+ $('tNotes').textContent=list.length;$('tI').textContent=cnt('i');$('tE').textContent=cnt('e');$('tB').textContent=cnt('b');$('tH').textContent=cnt('h');
+ $('tBest').textContent=best[c.label]!=null?best[c.label].toFixed(2)+'%':'–';
+ $('hrSub').textContent=meta(Math.round(SPD(c)*60/Math.PI)+' BPM',byLine(metaOf(c)),playsLine(metaOf(c)));
+ const id=getChartId(c);
+ if(!dataLoaded){$('hrList').innerHTML='';$('hrEmpty').textContent='読み込み中…';return}
+ $('hrEmpty').textContent=fillRanking($('hrList'),id)?'':'まだ記録がありません。';
+}
+function buildCharts(){
+ const sample={chart_id:getChartId({label:'y = sin x'}),label:'y = sin x',raw:'sin(x)',count:0,best:null,lastName:'',lastTs:'',firstName:'',firstTs:'',firstT:0};
+ const map={[sample.chart_id]:sample},rest=[];
+ for(const r of allRecords){
+  if(!r.chart_id.startsWith('c:'))continue;
+  let m=map[r.chart_id];
+  if(!m){m=map[r.chart_id]={chart_id:r.chart_id,label:r.label,raw:r.label.replace(/^\s*y\s*=\s*/i,'').trim(),count:0,best:null,lastName:'',lastTs:'',firstName:'',firstTs:'',firstT:0};rest.push(m)}
+  m.count++;if(m.best==null||r.score>m.best)m.best=r.score;
+  if(r.ts>=m.lastTs){m.lastTs=r.ts;m.lastName=r.name}
+  const tm=Date.parse(r.ts)||0;
+  if(!m.firstName||(tm&&(!m.firstT||tm<m.firstT))){m.firstT=tm||m.firstT;m.firstName=r.name;m.firstTs=r.ts}
+ }
+ rest.sort((a,b)=>b.lastTs.localeCompare(a.lastTs));
+ for(const m of [sample,...rest])m.plays=playsMap?(Number(playsMap[m.chart_id])||0):null;
+ charts=[randItem,sample,...rest];
+}
+function renderCards(){
+ const el=$('userChartsList');el.innerHTML='';
+ charts.forEach(item=>{
+  const b=document.createElement('button');b.className='card'+(selected&&selected.chart_id===item.chart_id?' sel':'');
+  const t=document.createElement('div');t.className='t';t.textContent=item.label;
+  const s=document.createElement('div');s.className='s';s.textContent=item.isRand?(item.cur||'押すたびに新しい波'):(meta(byLine(item),playsLine(item))||'サンプル');
+  b.append(t,s);
+  if(item.best!=null){const bd=document.createElement('div');bd.className='bd';bd.innerHTML='<small>BEST</small>';bd.append(document.createTextNode(Number(item.best).toFixed(1)));b.append(bd)}
+  b.onclick=()=>{if(selected&&selected.chart_id===item.chart_id)playSelected();else selectChart(item)};
+  el.appendChild(b);
+ });
+}
+function selectChart(item,keep){
+ selected=item;
+ if(item.isRand&&!keep){item.raw=randomExpr();item.cur='y = '+item.raw}
+ if(!setPreview(item.raw,+$('spd').value))previewCurve=null;
+ renderCards();
+ const sel=$('userChartsList').querySelector('.sel');if(sel)sel.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function playSelected(){
+ if(!$('paneCreate').hidden){if(!previewFromExpr())return}
+ if(!previewCurve)return;
+ start({label:previewCurve.label,f:previewCurve.f,speed:previewCurve.speed});
+}
+function switchMenuTab(which){
+ const pub=which==='public';
+ $('tabPublic').classList.toggle('on',pub);$('tabCreate').classList.toggle('on',!pub);
+ $('panePublic').hidden=!pub;$('paneCreate').hidden=pub;
+ if(pub){if(selected)selectChart(selected,true);else{previewCurve=null;rebuildPreviewNotes()}}
+ else previewFromExpr();
+}
+$('tabPublic').onclick=()=>switchMenuTab('public');
+$('tabCreate').onclick=()=>switchMenuTab('create');
+$('expr').addEventListener('input',previewFromExpr);
+$('spd').addEventListener('input',()=>{if(!$('paneCreate').hidden)previewFromExpr();else if(previewCurve){previewCurve.speed=+$('spd').value;rebuildPreviewNotes()}});
+$('holdChip').addEventListener('change',()=>{S.hold=$('holdChip').checked;save();if(state==='menu')rebuildPreviewNotes()});
+$('playBtn').onclick=playSelected;
+$('rndBtn').onclick=()=>{switchMenuTab('public');selectChart(randItem)};
 
-    searchInput.addEventListener("input", applyFilter);
-    posFilter.addEventListener("change", applyFilter);
-    dueOnlyEl.addEventListener("change", applyFilter);
+/* ---------- かんたん入力・ランダム波 ---------- */
+const randItem={chart_id:'rand',label:'ランダム波',isRand:true,raw:'sin(x)',cur:'',count:0,best:null,plays:null,firstName:'',firstTs:''};
+const pick=a=>a[Math.floor(Math.random()*a.length)],fmtN=v=>String(Math.round(v*10)/10);
+function randomExpr(){
+ for(let tries=0;tries<30;tries++){
+  const n=2+Math.floor(Math.random()*3),parts=[];
+  for(let k=0;k<n;k++){
+   const amp=k?pick([0.3,0.4,0.5,0.6,0.7]):1,fr=k?pick([1,1.5,2,2.5,3,4]):pick([0.5,1,1.5,2]);
+   let term=pick(['sin','cos'])+'('+(fr===1?'':fmtN(fr))+'x)';
+   if(k===0){const e=Math.random();if(e<0.18)term='x/6*'+term;else if(e<0.34)term='exp(-x/10)*'+term}
+   parts.push((amp===1?'':fmtN(amp)+'*')+term);
+  }
+  const expr=parts.join('+'),f=checkExpr(expr);
+  if(typeof f==='string')continue;
+  if(analyze({f,speed:+$('spd').value||3.4}).out.length>=14)return expr;
+ }
+ return 'sin(x)+sin(1.5x)';
+}
+let LY=[{fn:'sin',amp:1,freq:1,mode:'none'}];
+const FNL=[['sin','なめらか'],['cos','ずらした'],['abs','山だけ']];
+const MODEL=[['none','そのまま'],['grow','だんだん大きく'],['decay','だんだん小さく'],['accel','だんだん速く']];
+function layerExpr(L){
+ const a=L.amp===1?'':fmtN(L.amp)+'*',f=L.freq===1?'':fmtN(L.freq)+'*';
+ const arg=L.mode==='accel'?f+'x^2/8':(L.freq===1?'x':fmtN(L.freq)+'x');
+ const base=L.fn==='abs'?'abs(sin('+arg+'))':L.fn+'('+arg+')';
+ return a+(L.mode==='grow'?'x/6*':L.mode==='decay'?'exp(-x/8)*':'')+base;
+}
+const composeLayers=()=>LY.map(layerExpr).join('+');
+function applyLayers(){$('expr').value=composeLayers();previewFromExpr()}
+function segEl(opts,get,set){
+ const d=document.createElement('div');d.className='seg';
+ opts.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.className=get()===v?'on':'';b.onclick=()=>{set(v);renderLayers();applyLayers()};d.appendChild(b)});
+ return d;
+}
+function sliderEl(label,min,max,step,get,set,fmt){
+ const w=document.createElement('label'),t=document.createElement('span'),r=document.createElement('input'),v=document.createElement('span');
+ t.textContent=label;r.type='range';r.min=min;r.max=max;r.step=step;r.value=get();v.textContent=fmt(get());
+ r.oninput=()=>{set(+r.value);v.textContent=fmt(+r.value);applyLayers()};
+ w.append(t,r,v);return w;
+}
+function renderLayers(){
+ const box=$('layers');box.innerHTML='';
+ LY.forEach((L,i)=>{
+  const c=document.createElement('div');c.className='layer';
+  const top=document.createElement('div');top.className='r';
+  const ttl=document.createElement('b');ttl.textContent='波 '+(i+1);top.appendChild(ttl);
+  if(LY.length>1){const x=document.createElement('button');x.textContent='✕';x.className='x';x.onclick=()=>{LY.splice(i,1);renderLayers();applyLayers()};top.appendChild(x)}
+  c.append(top,segEl(FNL,()=>L.fn,v=>{L.fn=v}),sliderEl('大きさ',0.2,2,0.1,()=>L.amp,v=>{L.amp=v},v=>'×'+v.toFixed(1)),sliderEl('細かさ',0.5,6,0.5,()=>L.freq,v=>{L.freq=v},v=>'×'+v.toFixed(1)),segEl(MODEL,()=>L.mode,v=>{L.mode=v}));
+  box.appendChild(c);
+ });
+ $('addLayer').hidden=LY.length>=4;
+}
+$('addLayer').onclick=()=>{LY.push({fn:'sin',amp:0.5,freq:3,mode:'none'});renderLayers();applyLayers()};
+function setExpr(e){$('expr').value=e;previewFromExpr()}
+function insertAtCursor(txt){
+ const el=$('expr'),a=el.selectionStart==null?el.value.length:el.selectionStart,b=el.selectionEnd==null?a:el.selectionEnd;
+ el.value=el.value.slice(0,a)+txt+el.value.slice(b);const p=a+txt.length;el.setSelectionRange(p,p);previewFromExpr();
+}
+for(const [lab,txt] of [['x','x'],['π','pi'],['+','+'],['−','-'],['×','*'],['÷','/'],['^','^'],['(','('],[')',')'],['sin','sin('],['cos','cos('],['abs','abs('],['sqrt','sqrt('],['exp','exp('],['⌫','<'],['全消し','']]){
+ const b=document.createElement('button');b.textContent=lab;
+ b.onclick=()=>{
+  const el=$('expr');
+  if(txt==='<'){const a=el.selectionStart==null?el.value.length:el.selectionStart;if(a>0){el.value=el.value.slice(0,a-1)+el.value.slice(el.selectionEnd==null?a:el.selectionEnd);el.setSelectionRange(a-1,a-1);previewFromExpr()}}
+  else if(txt===''){el.value='';previewFromExpr()}
+  else insertAtCursor(txt);
+ };
+ $('keypad').appendChild(b);
+}
+renderLayers();$('expr').value=composeLayers();
 
-    document.addEventListener("keydown", (e) => {
-      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
-      if (currentMode === "quiz" && !quizAnswered && ["1", "2", "3", "4"].includes(e.key)) {
-        const idx = Number(e.key) - 1;
-        if (currentOptions[idx]) handleQuizAnswer(idx, filteredWords[currentIndex]);
-      } else if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        if (currentMode === "card") {
-          showingAnswer = !showingAnswer;
-          render();
-        } else if (quizAnswered) {
-          goNext();
-        }
-      }
-    });
+/* ---------- ランキング（GAS） ---------- */
+async function loadAllData(){
+ if(!GAS_URL||GAS_URL.includes('XXXXXXXX')){dataLoaded=true;return}
+ try{
+  const res=await fetch(GAS_URL),data=await res.json();
+  if(!data.ok)throw new Error('load failed');
+  allRecords=(data.list||[]).map(r=>({chart_id:String(r.chart_id),label:String(r.label),name:String(r.name),score:Number(r.score)||0,rank:String(r.rank||'D'),infl:!!r.infl,hold:!!r.hold,ts:String(r.ts||'')}));
+  playsMap=data.plays&&typeof data.plays==='object'?data.plays:null;
+ }catch(e){}
+ dataLoaded=true;
+ buildCharts();renderCards();
+ updateInfoPanel(previewCurve||DEFAULT_BG,previewNotes);
+ if(state==='result'&&lastResult)fillRanking($('rankList'),lastResult.chart_id);
+}
+function prepareRankUI(avg,rank){
+ submitted=false;
+ lastResult={chart_id:getChartId(cur),label:cur.label,score:Number(avg.toFixed(1)),rank,infl:true,hold:!!S.hold};
+ try{const sv=localStorage.getItem('wr-name');if(sv)$('rankName').value=sv}catch(e){}
+ $('rankSubmit').disabled=false;$('rankSubmit').textContent='登録';$('rankMsg').textContent='';
+ fillRanking($('rankList'),lastResult.chart_id);
+}
+$('rankForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(submitted||!lastResult)return;
+ const rawName=$('rankName').value.trim(),name=rawName||'名無し';
+ submitted=true;$('rankSubmit').disabled=true;$('rankSubmit').textContent='送信中…';$('rankMsg').textContent='';
+ if(rawName){try{localStorage.setItem('wr-name',rawName)}catch(e){}}
+ try{
+  const res=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...lastResult,name})});
+  const data=await res.json();
+  if(!data.ok)throw new Error(data.error||'send failed');
+  allRecords.push({...lastResult,name,ts:new Date().toISOString()});
+  $('rankSubmit').textContent='登録済み';$('rankMsg').textContent='ランキングに登録しました';
+  fillRanking($('rankList'),lastResult.chart_id,name,lastResult.score);
+  buildCharts();renderCards();
+ }catch(err){
+  submitted=false;$('rankSubmit').disabled=false;$('rankSubmit').textContent='登録';
+  $('rankMsg').textContent='送信に失敗しました。時間をおいて再試行してください';
+ }
+});
 
-    document.getElementById("toggle-add-btn").addEventListener("click", () => {
-      addPanel.classList.toggle("open");
-    });
+/* ---------- 設定 ---------- */
+const DEF={keys:{i:['KeyD','KeyF'],e:['KeyJ','KeyK']},swap:false,off:0,spd:1,diff:1,vol:0.7,tick:true,theme:'auto',mel:true,scale:'pent',melv:0.6,hold:true,ui:1};
+const DIFFS=[{w:0.26,p:20},{w:0.2,p:12},{w:0.14,p:6}];
+const clamp=(v,a,b,d)=>Number.isFinite(+v)?Math.min(b,Math.max(a,+v)):d;
+let S=JSON.parse(JSON.stringify(DEF)),binding=null;
+try{
+ const o=JSON.parse(localStorage.getItem('wr-set')||'null');
+ if(o){
+  for(const t of ['i','e'])if(o.keys&&Array.isArray(o.keys[t]))S.keys[t]=[0,1].map(k=>typeof o.keys[t][k]==='string'?o.keys[t][k].slice(0,20):'');
+  S.swap=!!o.swap;S.off=clamp(o.off,-200,200,0);S.spd=clamp(o.spd,0.5,1.5,1);S.diff=clamp(o.diff,0,2,1)|0;
+  S.vol=clamp(o.vol,0,1,0.7);S.tick=o.tick!==false;S.theme=['auto','light','dark'].includes(o.theme)?o.theme:'auto';
+  S.mel=o.mel!==false;S.scale=['pent','minor','smooth'].includes(o.scale)?o.scale:'pent';S.melv=clamp(o.melv,0,1,0.6);
+  S.hold=o.hold!==false;S.ui=clamp(o.ui,0.8,1.5,1);
+ }
+}catch(e){}
+const save=()=>{try{localStorage.setItem('wr-set',JSON.stringify(S))}catch(e){}};
+const kn=c=>c.replace(/^(Key|Digit)/,'').replace(/^Arrow/,'');
+function apply(){
+ WIN=DIFFS[S.diff].w;PERFECT_MS=DIFFS[S.diff].p;
+ if(S.theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',S.theme);
+ document.documentElement.style.setProperty('--uis',S.ui);resize();
+ $('holdChip').checked=S.hold;
+ const kk=t=>S.keys[t].filter(Boolean).map(kn).join(' / ')||'未設定';
+ $('padI').querySelector('small').textContent=(S.swap?'右':'左')+'クリック　'+kk('i');
+ $('padE').querySelector('small').textContent=(S.swap?'左':'右')+'クリック　'+kk('e');
+ if(state==='menu')rebuildPreviewNotes();
+}
+function sRow(title,hint){
+ const w=document.createElement('div');w.className='sl';
+ const t=document.createElement('span');t.textContent=title;w.appendChild(t);
+ const c=document.createElement('div');c.className='ctl';w.appendChild(c);
+ if(hint){const h=document.createElement('small');h.className='sub';h.textContent=hint;w.appendChild(h)}
+ return [w,c];
+}
+function sRange(title,hint,min,max,step,get,set,fmt){
+ const [w,c]=sRow(title,hint),r=document.createElement('input'),v=document.createElement('span');
+ r.type='range';r.min=min;r.max=max;r.step=step;r.value=get();v.className='val';v.textContent=fmt(get());
+ r.oninput=()=>{set(+r.value);v.textContent=fmt(+r.value);save();apply()};
+ c.append(r,v);return w;
+}
+function sSeg(title,hint,opts,get,set){
+ const [w,c]=sRow(title,hint);
+ opts.forEach(([val,label])=>{
+  const b=document.createElement('button');b.textContent=label;b.className=get()===val?'on':'';
+  b.onclick=()=>{set(val);save();apply();buildSettings()};c.appendChild(b);
+ });
+ return w;
+}
+function sKeys(title,t){
+ const [w,c]=sRow(title);
+ [0,1].forEach(i=>{
+  const on=binding&&binding.t===t&&binding.i===i,b=document.createElement('button');
+  b.className=on?'on':'';b.textContent=on?'キーを押す…':(S.keys[t][i]?kn(S.keys[t][i]):'未設定');
+  b.onclick=()=>{binding={t,i};buildSettings()};c.appendChild(b);
+ });
+ return w;
+}
+function buildSettings(){
+ const b=$('setbody');b.innerHTML='';
+ b.append(
+  sKeys('変曲点のキー','i'),
+  sKeys('極値のキー','e'),
+  sSeg('マウスのボタン','',[[false,'変曲点＝左　極値＝右'],[true,'変曲点＝右　極値＝左']],()=>S.swap,v=>{S.swap=v}),
+  sSeg('難易度','',[[0,'かんたん'],[1,'ふつう'],[2,'むずかしい']],()=>S.diff,v=>{S.diff=v}),
+  sSeg('長押しノーツ','',[[true,'あり'],[false,'なし']],()=>S.hold,v=>{S.hold=v}),
+  sRange('流れる速さ','',0.5,1.5,0.05,()=>S.spd,v=>{S.spd=v},v=>'×'+v.toFixed(2)),
+  sRange('ずれ補正','',-200,200,5,()=>S.off,v=>{S.off=v},v=>(v>0?'+':'')+v+'ms'),
+  sRange('UIの大きさ','',0.8,1.5,0.05,()=>S.ui,v=>{S.ui=v},v=>'×'+v.toFixed(2)),
+  sRange('音量','',0,1,0.05,()=>S.vol,v=>{S.vol=v},v=>Math.round(v*100)+'%'),
+  sSeg('波形メロディ','',[[true,'鳴らす'],[false,'消す']],()=>S.mel,v=>{S.mel=v}),
+  sSeg('音階','',[['pent','ペンタトニック'],['minor','マイナー'],['smooth','なめらか']],()=>S.scale,v=>{S.scale=v}),
+  sRange('メロディの音量','',0,1,0.05,()=>S.melv,v=>{S.melv=v},v=>Math.round(v*100)+'%'),
+  sSeg('ノーツ音','',[[true,'鳴らす'],[false,'消す']],()=>S.tick,v=>{S.tick=v}),
+  sSeg('配色','',[['auto','自動'],['light','ライト'],['dark','ダーク']],()=>S.theme,v=>{S.theme=v})
+ );
+}
+function rebind(code){
+ const {t,i}=binding;binding=null;
+ if(code!=='Escape'){
+  for(const k of ['i','e'])S.keys[k]=S.keys[k].map(c=>c===code?'':c);
+  S.keys[t][i]=(code==='Backspace'||code==='Delete')?'':code;
+  save();apply();
+ }
+ buildSettings();
+}
+$('openSet').onclick=()=>{binding=null;buildSettings();$('set').hidden=false};
+$('setx').onclick=()=>{binding=null;$('set').hidden=true};
+$('setr').onclick=()=>{S=JSON.parse(JSON.stringify(DEF));binding=null;save();apply();buildSettings()};
 
-    document.getElementById("submit-add-btn").addEventListener("click", async () => {
-      const deck = addDeckInput.value.trim();
-      const word = document.getElementById("add-word").value.trim();
-      const pos = document.getElementById("add-pos").value.trim();
-      const desc = document.getElementById("add-desc").value.trim();
-      const synonym = document.getElementById("add-synonym").value.trim();
-      const example = document.getElementById("add-example").value.trim();
-      const note = document.getElementById("add-note").value.trim();
+/* ---------- 入力 ---------- */
+$('again').onclick=()=>start(cur);
+$('back').onclick=leaveToMenu;
+$('pResume').onclick=resumeGame;
+$('pRetry').onclick=()=>start(cur);
+$('pQuit').onclick=leaveToMenu;
+const mouseType=e=>(e.button===2)!==S.swap?'e':'i';
+cv.addEventListener('pointerdown',e=>{e.preventDefault();tap(mouseType(e))});
+cv.addEventListener('pointerup',e=>{e.preventDefault();release(mouseType(e))});
+cv.addEventListener('pointercancel',e=>{e.preventDefault();release(mouseType(e))});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+for(const [id,k] of [['padI','i'],['padE','e']]){
+ $(id).addEventListener('pointerdown',e=>{e.preventDefault();tap(k)});
+ $(id).addEventListener('pointerup',e=>{e.preventDefault();release(k)});
+ $(id).addEventListener('pointercancel',e=>{e.preventDefault();release(k)});
+ $(id).addEventListener('contextmenu',e=>e.preventDefault());
+}
+addEventListener('keydown',e=>{
+ if(binding){e.preventDefault();rebind(e.code);return}
+ if(e.code==='Escape'){
+  if(!$('set').hidden){$('set').hidden=true;return}
+  if(state==='play'){e.preventDefault();pauseGame()}else if(state==='pause'){e.preventDefault();resumeGame()}
+  return;
+ }
+ const k=S.keys.i.includes(e.code)?'i':S.keys.e.includes(e.code)?'e':null;
+ if(state==='play'){if(k&&!e.repeat){e.preventDefault();tap(k)}return}
+ if(state==='menu'&&$('set').hidden&&document.activeElement.tagName!=='INPUT'){
+  if(e.code==='Enter'){e.preventDefault();playSelected()}
+  if((e.code==='ArrowDown'||e.code==='ArrowUp')&&!$('panePublic').hidden){
+   e.preventDefault();
+   const i=Math.max(0,charts.findIndex(c=>selected&&c.chart_id===selected.chart_id)),n=Math.min(charts.length-1,Math.max(0,i+(e.code==='ArrowDown'?1:-1)));
+   selectChart(charts[n]);
+  }
+ }
+});
+addEventListener('keyup',e=>{
+ const k=S.keys.i.includes(e.code)?'i':S.keys.e.includes(e.code)?'e':null;
+ if(k&&state==='play'){e.preventDefault();release(k)}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
 
-      if (!word) {
-        addStatus.textContent = "Please enter a word.";
-        return;
-      }
-      addStatus.textContent = "Sending...";
+/* ---------- 描画 ---------- */
+function drawNotesList(list,t,pxs,ys,y0,cx,yAt,isPreview){
+ const don=col('don'),ka=col('ka'),both=col('both'),hold=col('hold'),ink=col('ink'),gold=col('gold'),muted=col('muted');
+ const baseAlpha=isPreview?0.75:1;
+ for(const n of list){
+  const px=cx+(n.t-t)*pxs;
+  if(n.k==='h'){
+   const ex=cx+(n.endT-t)*pxs;
+   if(ex>=-30&&px<=W+30){
+    ctx.save();ctx.strokeStyle=n.state===3?gold:hold;ctx.lineWidth=14*ui;ctx.lineCap='round';
+    ctx.globalAlpha=(n.state===2?0.25:(n.state===3?0.65:0.4))*baseAlpha;
+    ctx.beginPath();
+    const x1=Math.max(0,px),x2=Math.min(W,ex);
+    for(let x=x1;x<=x2;x+=4){const y=yAt(x);x===x1?ctx.moveTo(x,y):ctx.lineTo(x,y)}
+    ctx.stroke();ctx.restore();
+   }
+  }
+  if(px<-40||px>W+40)continue;
+  const py=y0-n.v*ys;
+  ctx.lineWidth=3*ui;ctx.beginPath();shape(px,py,n.k);
+  if(n.state===0){
+   const kc=n.k==='i'?don:n.k==='e'?ka:n.k==='b'?both:hold;
+   ctx.strokeStyle=kc;ctx.globalAlpha=baseAlpha;ctx.stroke();
+   ctx.globalAlpha=0.3*baseAlpha;ctx.fillStyle=kc;ctx.fill();ctx.globalAlpha=1;
+  }else if(n.state===3){ctx.fillStyle=hold;ctx.globalAlpha=0.85;ctx.fill();ctx.globalAlpha=1}
+  else if(n.state===1){ctx.fillStyle=n.score===100?gold:ink;ctx.globalAlpha=0.9;ctx.fill();ctx.globalAlpha=1}
+  else{const m=6*ui;ctx.strokeStyle=muted;ctx.stroke();ctx.beginPath();ctx.moveTo(px-m,py-m);ctx.lineTo(px+m,py+m);ctx.moveTo(px+m,py-m);ctx.lineTo(px-m,py+m);ctx.stroke()}
+ }
+}
+function drawHud(now,cx){
+ const r=16*ui;
+ // コンボ（上）
+ if(combo>=2){
+  const age=(now-comboBump)/1000,sc=1+Math.max(0,0.3-age*3);
+  ctx.save();ctx.translate(cx,H*0.115);ctx.scale(sc,sc);ctx.textAlign='center';
+  ctx.fillStyle=col('ink');ctx.globalAlpha=0.92;ctx.font='800 '+(3*r)+'px system-ui,sans-serif';ctx.fillText(combo,0,0);
+  ctx.globalAlpha=1;ctx.fillStyle=col('muted');ctx.font='700 '+(0.8*r)+'px system-ui,sans-serif';ctx.fillText('COMBO',0,1.1*r);
+  ctx.restore();
+ }
+ // 判定（下）
+ if(judgeShow){
+  const age=(now-judgeShow.born)/1000;
+  if(age<0.8){
+   const sc=1+Math.max(0,0.25-age*2.5);
+   ctx.save();ctx.globalAlpha=age<0.5?1:Math.max(0,1-(age-0.5)/0.3);
+   ctx.translate(cx,H*0.76);ctx.scale(sc,sc);ctx.textAlign='center';
+   ctx.fillStyle=col(judgeShow.color);ctx.font='800 '+(2.2*r)+'px system-ui,sans-serif';ctx.fillText(judgeShow.text,0,0);
+   if(judgeShow.sub){ctx.fillStyle=col('muted');ctx.font='700 '+(0.9*r)+'px system-ui,sans-serif';ctx.fillText(judgeShow.sub,0,1.3*r)}
+   ctx.restore();
+  }
+ }
+ // ヒットエラーバー（下中央）
+ const bw=Math.min(W*0.5,24*r),bx=W/2-bw/2,by=H-7.6*r,half=bw/2,win=WIN*1000;
+ ctx.save();
+ ctx.fillStyle=col('ink');ctx.globalAlpha=0.18;ctx.fillRect(bx,by-0.18*r,bw,0.36*r);
+ ctx.fillStyle=col('gold');ctx.globalAlpha=0.35;const pw=PERFECT_MS/win*half;ctx.fillRect(W/2-pw,by-0.18*r,2*pw,0.36*r);
+ ctx.globalAlpha=1;
+ for(const e of errs){
+  const age=(now-e.at)/4000;if(age>=1)continue;
+  const x=W/2+Math.max(-1,Math.min(1,e.dt/win))*half;
+  ctx.globalAlpha=1-age;ctx.fillStyle=col(GR[e.g][1]);ctx.fillRect(x-0.08*r,by-0.7*r,0.16*r,1.4*r);
+ }
+ ctx.globalAlpha=0.9;ctx.fillStyle=col('ink');ctx.fillRect(W/2-0.05*r,by-0.9*r,0.1*r,1.8*r);
+ ctx.globalAlpha=0.5;ctx.font='700 '+(0.65*r)+'px system-ui,sans-serif';ctx.textAlign='center';
+ ctx.fillText('EARLY',bx+1.2*r,by-1.1*r);ctx.fillText('LATE',bx+bw-1.2*r,by-1.1*r);
+ ctx.restore();
+}
+function frame(){
+ const now=performance.now();
+ const isMenu=state==='menu',inGame=state==='play'||state==='pause';
+ const c=isMenu?(previewCurve||DEFAULT_BG):cur;
+ let t;
+ if(isMenu){const dur=previewNotes.length?previewNotes[previewNotes.length-1].t+1.5:10;t=((now-previewStart)/1000)%dur}
+ else t=songTime();
+ const ink=col('ink'),grid=col('grid'),grid2=col('grid2'),judge=col('judge');
+ ctx.clearRect(0,0,W,H);
+ const cx=isMenu?W*0.5:W*0.28,y0=H*0.44,pxs=W*0.3,sp=SPD(c),sf=safe(c.f);
+ const g=Math.max(28,Math.min(W,H)/14);
+ ctx.lineWidth=1;
+ for(let x=((cx-t*pxs)%g+g)%g;x<W;x+=g){ctx.strokeStyle=grid;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+ for(let y=y0%g;y<H;y+=g){ctx.strokeStyle=grid;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ ctx.strokeStyle=grid2;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y0);ctx.lineTo(W,y0);ctx.stroke();
+ // 判定ライン＋判定幅の帯
+ ctx.fillStyle=judge;
+ ctx.globalAlpha=0.07;ctx.fillRect(cx-WIN*pxs,0,2*WIN*pxs,H);
+ ctx.globalAlpha=0.14;ctx.fillRect(cx-PERFECT_MS/1000*pxs,0,2*PERFECT_MS/1000*pxs,H);
+ ctx.globalAlpha=1;
+ ctx.strokeStyle=judge;ctx.lineWidth=3*ui;ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,H);ctx.stroke();
+ const val=px=>sf((t+(px-cx)/pxs)*sp);
+ let tg=1e-6;for(let px=cx-60;px<=cx+W*0.45;px+=6){const v=val(px);if(v===v)tg=Math.max(tg,Math.abs(v))}
+ ampS=ampS?ampS+(tg-ampS)*0.08:tg;const ys=H*0.24/ampS;
+ const yAt=px=>y0-val(px)*ys;
+ if(state==='play')melSet(val(cx)/ampS);
+ ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=ink;ctx.lineWidth=Math.max(3,4*ui);
+ for(const [from,to,al] of [[0,cx,0.3],[cx,W,1]]){
+  ctx.globalAlpha=al*(isMenu?0.85:1);ctx.beginPath();
+  for(let px=from;px<=to;px+=2){const y=yAt(px);px===from?ctx.moveTo(px,y):ctx.lineTo(px,y)}
+  ctx.stroke();
+ }
+ ctx.globalAlpha=1;
+ if(isMenu){drawNotesList(previewNotes,t,pxs,ys,y0,cx,yAt,true)}
+ else{
+  if(state==='play'){
+   let changed=false;
+   for(const n of notes){
+    if(n.state===0&&t-S.off/1000-n.t>WIN){n.state=2;missNote('');changed=true}
+    if(n.k==='h'&&n.state===3&&t-S.off/1000-n.endT>WIN*1.5){n.state=2;n.holding=false;missNote('HOLD');changed=true}
+    if(!n.ticked&&t>=n.t){n.ticked=true;if(S.tick)drum(n.k==='h'?'i':n.k,0.12)}
+   }
+   const last=notes.length?notes[notes.length-1].t+0.8:1;
+   $('progb').style.width=Math.max(0,Math.min(100,(t+LEAD)/(last+LEAD)*100))+'%';
+   if(notes.length&&notes.every(n=>n.state===1||n.state===2)&&t>notes[notes.length-1].t+0.8)finish();
+  }
+  drawNotesList(notes,t,pxs,ys,y0,cx,yAt,false);
+ }
+ const cy=yAt(cx),age=(now-flash)/1000;
+ ctx.fillStyle=(held.i||held.e)?col('hold'):judge;ctx.beginPath();ctx.arc(cx,cy,8*ui,0,7);ctx.fill();
+ if(age<0.35){ctx.strokeStyle=judge;ctx.lineWidth=3*ui;ctx.globalAlpha=1-age/0.35;ctx.beginPath();ctx.arc(cx,cy,(12+age*120)*ui,0,7);ctx.stroke();ctx.globalAlpha=1}
+ if(inGame)drawHud(now,cx);
+ requestAnimationFrame(frame);
+}
 
-      try {
-        const res = await fetch(GAS_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "add", deck, word, pos, desc, synonym, example, note })
-        });
-        const result = await res.json();
-        if (!result.ok) {
-          addStatus.textContent = `Error: ${result.error}`;
-          return;
-        }
-        addStatus.textContent = `Added "${result.word}" to ${result.deck}.`;
-        ["add-word", "add-pos", "add-desc", "add-synonym", "add-example", "add-note"].forEach(id => {
-          document.getElementById(id).value = "";
-        });
+/* ---------- 起動 ---------- */
+apply();
+buildCharts();selected=charts[1];renderCards();
+setPreview(selected.raw,+$('spd').value);
+loadAllData();
+frame();
+</script>
+ const HEADERS = ["word", "part of speech", "description", "example", "", "note", "synonym"];
+const PROGRESS = "progress";
 
-        if (deck === currentDeck && DECK_URLS[deck]) {
-          allWords.push({
-            word,
-            posList: splitPos(pos),
-            desc,
-            descList: splitDesc(desc),
-            synonym,
-            example,
-            note
-          });
-          applyFilter();
-        }
-      } catch (e) {
-        addStatus.textContent = `Failed: ${e.message}`;
-      }
-    });
+function doGet(e) {
+  try {
+    if (!e || !e.parameter || e.parameter.action !== "progress") {
+      return json({ ok: true, status: "ready" });
+    }
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(PROGRESS);
+    const progress = {};
+    if (sheet) {
+      sheet.getDataRange().getValues().slice(1).forEach(r => {
+        const [deck, word, correct, wrong, level, nextReview, updatedAt] = r;
+        if (word === "") return;
+        progress[`${deck}::${word}`] = {
+          correct: Number(correct) || 0,
+          wrong: Number(wrong) || 0,
+          level: Number(level) || 0,
+          nextReview: Number(nextReview) || 0,
+          updatedAt: Number(updatedAt) || 0
+        };
+      });
+    }
+    return json({ ok: true, progress });
+  } catch (err) {
+    return json({ ok: false, error: err.message });
+  }
+}
 
-    updateModeButtons();
-    updateDeckButtons();
-    syncProgress().finally(() => loadDeck(currentDeck));</script></body></html>
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    const data = JSON.parse(e.postData.contents);
+    const deck = String(data.deck || "general").trim();
+    const word = String(data.word || "").trim();
+    if (!word) return json({ ok: false, error: "Word is required" });
+    if (deck.toLowerCase() === PROGRESS) return json({ ok: false, error: "Reserved sheet name" });
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (data.action === "record") return recordProgress(ss, deck, word, data);
+    return addWord(ss, deck, word, data);
+  } catch (err) {
+    return json({ ok: false, error: err.message });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function recordProgress(ss, deck, word, data) {
+  let sheet = ss.getSheetByName(PROGRESS);
+  if (!sheet) {
+    sheet = ss.insertSheet(PROGRESS);
+    sheet.appendRow(["deck", "word", "correct", "wrong", "level", "nextReview", "updatedAt"]);
+  }
+  const values = sheet.getDataRange().getValues();
+  const i = values.findIndex((r, n) => n > 0 && String(r[0]) === deck && String(r[1]) === word);
+  const updatedAt = Number(data.updatedAt) || Date.now();
+
+  // 古いデータで新しい記録を上書きしない
+  if (i > 0 && Number(values[i][6]) > updatedAt) {
+    return json({ ok: true, word, deck, skipped: true });
+  }
+  const row = [
+    safe(deck), safe(word),
+    Number(data.correct) || 0,
+    Number(data.wrong) || 0,
+    Number(data.level) || 0,
+    Number(data.nextReview) || 0,
+    updatedAt
+  ];
+  if (i > 0) sheet.getRange(i + 1, 1, 1, row.length).setValues([row]);
+  else sheet.appendRow(row);
+  return json({ ok: true, word, deck });
+}
+
+function addWord(ss, deck, word, data) {
+  let sheet = ss.getSheetByName(deck);
+  if (!sheet) {
+    sheet = ss.insertSheet(deck);
+    sheet.appendRow(HEADERS);
+  }
+  // 見出し行を探し、列名に合わせて書き込む
+  const values = sheet.getDataRange().getValues();
+  let h = values.findIndex(r => r.some(c => String(c).trim().toLowerCase() === "word"));
+  if (h < 0) h = 0;
+  const header = values[h].map(c => String(c).trim().toLowerCase());
+  const row = header.map(() => "");
+
+  const put = (keys, fallback, value) => {
+    let i = header.findIndex(name => keys.some(k => name.includes(k)));
+    if (i < 0) i = fallback;
+    if (i < 0) {
+      if (!value) return;
+      // synonym列がなければ右端に追加
+      i = header.length;
+      header.push(keys[0]);
+      sheet.getRange(h + 1, i + 1).setValue(keys[0]);
+    }
+    row[i] = safe(value || "");
+  };
+  put(["word"], 0, word);
+  put(["part of speech", "pos"], 1, data.pos);
+  put(["description", "meaning"], 2, data.desc);
+  put(["example"], 3, data.example);
+  put(["note"], 5, data.note);
+  put(["synonym"], -1, data.synonym);
+
+  sheet.appendRow(Array.from(row, v => v || ""));
+  return json({ ok: true, word, deck });
+}
+
+// 数式として解釈されるのを防ぐ
+function safe(v) {
+  const s = String(v);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+function json(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+</body>
+</html>
