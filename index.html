@@ -47,6 +47,7 @@ button.btn.secondary{background:#fff;color:#000}
 #add-status,#status,.progress{text-align:center;font-size:.82rem;color:#333;margin-top:10px}
 .add-panel{border:1px solid #000;padding:12px;margin-bottom:14px;display:none}
 .add-panel.open{display:block}
+.adding #app{display:none!important}
 .form-grid{display:grid;grid-template-columns:1fr;gap:8px}
 .form-row{display:flex;flex-direction:column;gap:3px}
 .form-row label{font-size:.78rem;color:#333}
@@ -101,8 +102,8 @@ button.btn.secondary{background:#fff;color:#000}
       <div class="card-hint" id="card-hint">Tap to show answer</div>
     </div>
     <div class="controls" id="rate">
-      <button class="btn secondary" id="again-btn" type="button">まだ</button>
-      <button class="btn" id="known-btn" type="button">覚えた</button>
+      <button class="btn secondary" id="again-btn" type="button">Again</button>
+      <button class="btn" id="known-btn" type="button">Got it</button>
     </div>
     <div id="quiz-area" style="display:none">
       <div class="quiz-options" id="quiz-options"></div>
@@ -132,7 +133,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c =>
 const cache = {};
 let progressMap = JSON.parse(localStorage.getItem("wp_progress_map") || "{}");
 
-// 前回の選択状態を復元
+// Restore the last selection
 let currentDeck = localStorage.getItem("wp_deck");
 if (!DECK_URLS[currentDeck]) currentDeck = "general";
 let currentMode = localStorage.getItem("wp_mode");
@@ -182,7 +183,7 @@ function saveProgress() {
   localStorage.setItem("wp_progress_map", JSON.stringify(progressMap));
 }
 
-// synonym列と、全デッキで意味が一致する単語を集める
+// Collect words from the synonym column and matching meanings in all decks
 function getSynonymsFor(target) {
   const result = new Set();
   const self = target.word.toLowerCase();
@@ -214,7 +215,7 @@ function buildExtrasText(item) {
   return extras.join("\n");
 }
 
-// updatedAt が新しい方の進捗を残す
+// Keep whichever progress has the newer updatedAt
 async function syncProgress() {
   try {
     const res = await fetch(`${GAS_URL}?action=progress`);
@@ -313,7 +314,7 @@ async function fetchWords(deck) {
   return rowsToWords(parseCSV(await res.text()));
 }
 
-// 類義語検索のため、他のデッキも裏で読み込む
+// Load other decks in the background for synonym search
 function preloadOtherDecks() {
   Object.keys(DECK_URLS).filter(d => !cache[d]).forEach(async d => {
     try { cache[d] = await fetchWords(d); } catch (_) {}
@@ -376,7 +377,7 @@ function applyFilter() {
   render();
 }
 
-// 同じ意味の選択肢が並ばないようにする
+// Avoid options with identical meanings
 function buildQuizOptions(target) {
   const seen = new Set([target.desc]);
   const unique = shuffleArray(allWords.filter(w => w.word !== target.word && w.desc))
@@ -387,6 +388,7 @@ function buildQuizOptions(target) {
 }
 
 function speakWord(text) {
+  if (isAdding()) return;
   const uttr = new SpeechSynthesisUtterance(text);
   uttr.lang = "en-US";
   speechSynthesis.cancel();
@@ -532,10 +534,11 @@ posFilter.addEventListener("change", applyFilter);
 dueOnlyEl.addEventListener("change", applyFilter);
 
 document.addEventListener("keydown", e => {
+  if (isAdding()) return;
   const tag = document.activeElement.tagName;
   if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
   const isPress = e.key === "Enter" || e.key === " ";
-  // ボタンにフォーカスがあるときは、そのボタンを押す
+  // Let a focused button handle Enter / Space
   if (tag === "BUTTON" && isPress) return;
 
   if (currentMode === "quiz" && !quizAnswered && ["1", "2", "3", "4"].includes(e.key)) {
@@ -548,7 +551,14 @@ document.addEventListener("keydown", e => {
   }
 });
 
-$("toggle-add-btn").addEventListener("click", () => $("add-panel").classList.toggle("open"));
+const isAdding = () => $("add-panel").classList.contains("open");
+
+$("toggle-add-btn").addEventListener("click", () => {
+  const open = $("add-panel").classList.toggle("open");
+  $("toggle-add-btn").classList.toggle("active", open);
+  document.body.classList.toggle("adding", open);
+  if (open) speechSynthesis.cancel();
+});
 
 $("submit-add-btn").addEventListener("click", async () => {
   const fields = ["word", "pos", "desc", "synonym", "example", "note"];
