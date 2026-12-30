@@ -1,646 +1,1924 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Word Practice</title>
-<style>
-*{box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#fff;color:#000;margin:0;padding:16px;display:flex;justify-content:center}
-.container{width:100%;max-width:640px}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;border-bottom:1px solid #000;padding-bottom:8px}
-h1{font-size:1.2rem;margin:0}
-.header-right{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.tabs{display:flex;gap:4px}
-.tab-btn{border:1px solid #000;background:#fff;color:#000;padding:4px 10px;font-size:.85rem;cursor:pointer}
-.tab-btn.active{background:#000;color:#fff}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
-input[type=search],input[type=text],select,textarea{padding:6px 10px;border:1px solid #000;font-size:.9rem;background:#fff;color:#000;font-family:inherit}
-input[type=search]{flex:1;min-width:140px}
-.check-label{font-size:.82rem;display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
-.badge{display:inline-block;font-size:.72rem;padding:2px 6px;border:1px solid #000;background:#fff}
-.card{position:relative;border:1px solid #000;padding:48px 20px 32px;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;user-select:none;margin-bottom:12px}
-.card.quiz-mode{cursor:default;min-height:150px;padding:48px 20px 24px}
-.card-meta{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.pos-badges{display:flex;flex-wrap:wrap;gap:4px;text-align:left;align-items:center}
-.card-word{font-size:1.8rem;font-weight:700;word-break:break-word}
-.card-desc{font-size:1.15rem;font-weight:700;white-space:pre-wrap;word-break:break-word;width:100%}
-.desc-group{margin-bottom:10px;text-align:center}
-.desc-group:last-child{margin-bottom:0}
-.desc-group-pos{display:inline-block;font-size:.72rem;font-weight:400;border:1px solid #000;padding:0 5px;margin-bottom:3px}
-.desc-group-text{font-size:1.15rem;font-weight:700;white-space:pre-wrap;word-break:break-word}
-.card-extra{margin-top:12px;font-size:.88rem;color:#333;white-space:pre-wrap}
-.card-hint{font-size:.8rem;color:#666;margin-top:14px}
-.quiz-options{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px}
-.quiz-opt-btn{width:100%;text-align:left;padding:12px 14px;border:1px solid #000;background:#fff;color:#000;font-size:.95rem;cursor:pointer;display:flex;gap:10px;align-items:baseline}
-.quiz-opt-btn:hover:not(:disabled){background:#f2f2f2}
-.quiz-opt-btn:disabled{cursor:default}
-.quiz-opt-btn.correct{background:#000;color:#fff;font-weight:700}
-.quiz-opt-btn.wrong{background:#eee;color:#666;text-decoration:line-through}
-.opt-key{font-size:.8rem;opacity:.7;min-width:16px}
-.quiz-feedback{text-align:center;font-size:.9rem;min-height:22px;margin-bottom:8px;font-weight:700}
-.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-#rate{margin-bottom:8px;display:none}
-button.btn{background:#000;color:#fff;border:1px solid #000;padding:8px 18px;font-size:.9rem;cursor:pointer}
-button.btn.secondary{background:#fff;color:#000}
-.speak-btn{margin-left:auto;background:#fff;border:1px solid #000;padding:4px 10px;font-size:.8rem;cursor:pointer;color:#000;white-space:nowrap}
-#add-status,#status,.progress{text-align:center;font-size:.82rem;color:#333;margin-top:10px}
-.add-panel{border:1px solid #000;padding:12px;margin-bottom:14px;display:none}
-.add-panel.open{display:block}
-.adding #app{display:none!important}
-.form-grid{display:grid;grid-template-columns:1fr;gap:8px}
-.form-row{display:flex;flex-direction:column;gap:3px}
-.form-row label{font-size:.78rem;color:#333}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>無料コンテンツまとめ（アニメ・漫画・ドラマ・映画）</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-sub: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --muted: #64748b;
+
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #b91c1c;
+
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ok-text: #047857;
+
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.18);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--primary); }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: -2px;
+    }
+
+    /* ヘッダー */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    .brand-icon svg { width: 20px; height: 20px; }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 16px 72px;
+    }
+
+    /* ボタン */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+      min-height: 36px;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-sub);
+      border-color: #94a3b8;
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-open {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-border);
+      font-weight: 700;
+      padding: 7px 14px;
+    }
+    .btn-open:hover:not(:disabled) {
+      background: #dbeafe;
+      border-color: #93c5fd;
+    }
+
+    .btn-ok {
+      background: var(--ok-soft);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+    .btn-ok:hover:not(:disabled) {
+      background: #d1fae5;
+    }
+
+    .btn-danger {
+      background: var(--surface);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-soft);
+      border-color: #fca5a5;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      font-weight: 500;
+      padding: 7px 9px;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: #eef2f6;
+      border-color: transparent;
+      color: var(--text);
+    }
+
+    .btn-admin-active {
+      background: #1e293b;
+      color: #fff;
+      border-color: #1e293b;
+    }
+    .btn-admin-active:hover:not(:disabled) {
+      background: #334155;
+      border-color: #334155;
+    }
+
+    .btn-sm {
+      min-height: 30px;
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .btn-report {
+      min-height: 30px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .btn-report:hover:not(:disabled) {
+      background: #eef2f6;
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-report:disabled {
+      background: var(--surface-sub);
+      color: var(--muted);
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-link:hover { text-decoration: underline; }
+
+    /* 投稿アピールバナー */
+    .submit-hero {
+      background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-xs);
+    }
+    .submit-hero-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .submit-hero-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+    .submit-hero-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: #334155;
+    }
+    .btn-hero {
+      padding: 9px 18px;
+      font-size: 14px;
+      min-height: 40px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+
+    /* インライン通知（エラー等） */
+    .notice {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-xs);
+    }
+    .notice.error {
+      border-color: var(--danger-border);
+      border-left-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger-text);
+    }
+    .notice.ok {
+      border-color: var(--ok-border);
+      border-left-color: var(--ok);
+      background: var(--ok-soft);
+      color: var(--ok-text);
+    }
+    .notice-close {
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: 18px;
+      line-height: 1;
+      padding: 0 2px;
+      cursor: pointer;
+      opacity: 0.7;
+    }
+    .notice-close:hover { opacity: 1; }
+
+    /* 管理バー */
+    .admin-bar {
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .admin-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: #334155;
+      color: #e2e8f0;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .admin-tabs {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .admin-tab {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .admin-tab:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+    .admin-tab.active {
+      background: #fff;
+      color: #0f172a;
+      border-color: #fff;
+    }
+    .admin-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .admin-bar .btn-sm {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #f8fafc;
+    }
+    .admin-bar .btn-sm:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    /* フィルタ・検索パネル */
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .genre-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .genre-tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 13px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .tab:hover {
+      background: #eef2f6;
+      color: var(--text);
+    }
+    .tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25);
+    }
+    .tab-count {
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text-sub);
+      padding: 1px 6px;
+      border-radius: 999px;
+      min-width: 20px;
+      text-align: center;
+    }
+    .tab.active .tab-count {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+    .search-box .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-box input[type="search"] {
+      width: 100%;
+      background: var(--surface-sub);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 32px 8px 34px;
+      font-size: 14px;
+      min-height: 38px;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+    .search-box input[type="search"]:focus {
+      background: var(--surface);
+      border-color: var(--primary);
+    }
+    .search-box input[type="search"]::-webkit-search-cancel-button {
+      display: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: none;
+      background: #e2e8f0;
+      color: var(--text-sub);
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear.visible { display: inline-flex; }
+    .search-clear:hover { background: #cbd5e1; color: var(--text); }
+
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .chip-toggle:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+    .chip-toggle.active {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger-text);
+    }
+
+    .sort-select {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      min-height: 38px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* ステータス行 */
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 2px 2px 10px;
+    }
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .count-strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #94a3b8;
+    }
+    .sync-dot.ok { background: var(--ok); }
+    .sync-dot.loading {
+      background: var(--primary);
+      animation: pulse 1s infinite ease-in-out;
+    }
+    .sync-dot.error { background: var(--danger); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* カード一覧 */
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px 11px;
+      box-shadow: var(--shadow-xs);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+    .card.is-soon {
+      border-left: 4px solid var(--danger);
+    }
+    .card.is-expired {
+      opacity: 0.78;
+    }
+
+    .card-body {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .card-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      border: 1px solid transparent;
+    }
+
+    /* ジャンル別カラー */
+    .badge-genre-anime { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .badge-genre-manga { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .badge-genre-drama { background: #fdf2f8; color: #be185d; border-color: #fbcfe8; }
+    .badge-genre-movie { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .badge-genre-default { background: #f1f5f9; color: #334155; border-color: #e2e8f0; }
+
+    .badge-platform {
+      background: #f1f5f9;
+      color: var(--text-sub);
+      border-color: var(--border);
+    }
+    .badge-scope {
+      background: #eef2ff;
+      color: #4338ca;
+      border-color: #c7d2fe;
+    }
+
+    /* 管理ステータスバッジ */
+    .badge-pending { background: var(--warn-soft); color: var(--warn-text); border-color: var(--warn-border); }
+    .badge-published { background: var(--ok-soft); color: var(--ok-text); border-color: var(--ok-border); }
+    .badge-hidden { background: var(--danger-soft); color: var(--danger-text); border-color: var(--danger-border); }
+    .badge-expired { background: #e2e8f0; color: #475569; border-color: #cbd5e1; }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin: 0;
+      word-break: break-word;
+    }
+    .card-title a {
+      color: var(--text);
+      text-decoration: none;
+    }
+    .card-title a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    .card-meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .card-admin-meta {
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    .card-admin-meta a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .card-admin-meta a:hover { text-decoration: underline; }
+
+    .card-note {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      background: var(--surface-sub);
+      border-left: 3px solid var(--border-strong);
+      border-radius: 0 6px 6px 0;
+      padding: 6px 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* 右サイド：期限＋公式リンク */
+    .card-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+      min-width: 132px;
+    }
+
+    .deadline-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      text-align: right;
+    }
+    .deadline-main {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .deadline-date {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .deadline-box.is-today {
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+    .deadline-box.is-today .deadline-main,
+    .deadline-box.is-today .deadline-date {
+      color: #fff;
+    }
+    .deadline-box.is-soon {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+    }
+    .deadline-box.is-soon .deadline-main { color: var(--danger-text); }
+    .deadline-box.is-soon .deadline-date { color: #991b1b; opacity: 0.85; }
+
+    .deadline-box.is-expired {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+    }
+    .deadline-box.is-expired .deadline-main { color: #475569; }
+
+    .deadline-box.is-unknown .deadline-main {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* カード下部操作バー */
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 9px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .action-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* 空・読込状態 */
+    .empty {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 40px 18px;
+      text-align: center;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .empty-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 999px;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .modal-close:hover { background: #f1f5f9; color: var(--text); }
+
+    .modal-error {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      padding: 8px 11px;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+    .req { color: var(--danger); margin-left: 2px; }
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      background: var(--surface);
+      font-size: 16px; /* iOS Safari の自動ズーム防止 */
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .field textarea { min-height: 76px; resize: vertical; }
+    .field-row { display: flex; gap: 10px; }
+    .field-row .field { flex: 1; min-width: 0; }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+    .check-label {
+      display: flex !important;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500 !important;
+      color: var(--text) !important;
+      cursor: pointer;
+    }
+    .check-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    /* 任意補足アコーディオン */
+    .more-fields {
+      margin: 4px 0 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-sub);
+    }
+    .more-fields summary {
+      cursor: pointer;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .more-fields summary::-webkit-details-marker { display: none; }
+    .more-fields summary::after {
+      content: '＋';
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .more-fields[open] summary::after { content: '－'; }
+    .more-fields-body {
+      padding: 10px 11px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .modal-footer-right {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    /* トースト通知 */
+    .toast-container {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 200;
+      width: calc(100% - 32px);
+      max-width: 440px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      animation: toastIn 0.18s ease-out;
+    }
+    .toast.ok { background: #065f46; }
+    .toast.error { background: #991b1b; }
+    .toast-close {
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: 18px;
+      line-height: 1;
+      padding: 0 2px;
+      cursor: pointer;
+      opacity: 0.75;
+    }
+    .toast-close:hover { opacity: 1; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* スマホ最適化 */
+    @media (max-width: 640px) {
+      .header-inner { padding: 10px 14px; }
+      .wrap { padding: 12px 12px 76px; }
+      .subtitle { display: none; }
+      .btn-label-mobile-hide { display: none; }
+
+      .submit-hero {
+        padding: 12px 14px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .btn-hero { width: 100%; }
+
+      .search-box { flex-basis: 100%; }
+      .search-box input[type="search"] { font-size: 16px; }
+      .sort-select { flex: 1; font-size: 13px; }
+      .chip-toggle { flex: 0 0 auto; }
+
+      .card { padding: 12px 13px 10px; }
+      .card-body {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .card-side {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        min-width: 0;
+      }
+      .deadline-box {
+        align-items: baseline;
+        text-align: left;
+        flex-direction: row;
+        gap: 6px;
+      }
+      .card-side .btn-open {
+        padding: 7px 14px;
+      }
+
+      .field-row {
+        flex-direction: column;
+        gap: 0;
+      }
+      .modal {
+        padding: 16px;
+        border-radius: var(--radius-md);
+      }
+    }
+    /* すっきり版の上書き */
+    body { background: #fff; }
+    .app-header { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .title-block h1 { font-size: 19px; }
+    .wrap { padding-top: 8px; }
+    .controls-panel { border: 0; border-radius: 0; box-shadow: none; padding: 0; gap: 12px; }
+    .genre-tabs { gap: 20px; border-bottom: 1px solid var(--border); padding: 0; }
+    .tab, .tab:hover, .tab.active { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 10px 2px; }
+    .tab { border-bottom: 2px solid transparent; }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .tab-count, .tab.active .tab-count { background: none; color: var(--muted); padding: 0; min-width: 0; font-weight: 500; }
+    .empty { border: 0; padding: 56px 18px; }
+    .card, .card:hover { box-shadow: none; }
+  </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <h1>Word Practice</h1>
-    <div class="header-right">
-      <div class="tabs">
-        <button class="tab-btn" id="deck-general">general</button>
-        <button class="tab-btn" id="deck-eiken1">eiken1</button>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="title-block">
+          <h1>無料コンテンツまとめ</h1>
+          <div class="subtitle">公式の無料公開を、誰でも共有できます</div>
+        </div>
       </div>
-      <div class="tabs">
-        <button class="tab-btn" id="mode-card">Card</button>
-        <button class="tab-btn" id="mode-quiz">4-Choice</button>
+      <div class="header-actions">
+        <button class="btn btn-primary" id="btnOpenSubmit" data-open-submit type="button">投稿する</button>
+        <button class="btn" id="btnRefresh" type="button" aria-label="一覧を更新">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+          <span class="btn-label-mobile-hide">更新</span>
+        </button>
       </div>
-      <button class="tab-btn" id="toggle-add-btn">+ Add</button>
     </div>
   </header>
 
-  <div class="add-panel" id="add-panel">
-    <div class="form-grid">
-	    <div class="form-row"><label for="add-deck">Sheet / Deck name</label><select id="add-deck"></select></div>
-      <div class="form-row"><label for="add-word">word *</label><input type="text" id="add-word" placeholder="e.g. dearth"></div>
-      <div class="form-row"><label for="add-pos">Part of Speech (comma-separated)</label><input type="text" id="add-pos" placeholder="e.g. noun, verb"></div>
-      <div class="form-row"><label for="add-desc">description (use ; between POS meanings)</label><textarea id="add-desc" rows="2" placeholder="e.g. 不足；欠乏する"></textarea></div>
-      <div class="form-row"><label for="add-synonym">synonym</label><input type="text" id="add-synonym" placeholder="Optional (comma-separated)"></div>
-      <div class="form-row"><label for="add-example">example</label><input type="text" id="add-example" placeholder="Optional"></div>
-      <div class="form-row"><label for="add-note">notable note</label><input type="text" id="add-note" placeholder="Optional"></div>
-      <div class="controls"><button class="btn" id="submit-add-btn" type="button">Add to Sheet</button></div>
-      <div id="add-status"></div>
+  <div class="wrap">
+    <div id="notice" class="notice" style="display:none;" role="alert">
+      <span id="noticeText"></span>
+      <button type="button" class="notice-close" id="btnCloseNotice" aria-label="閉じる">×</button>
     </div>
-  </div>
 
-  <div id="status">Loading spreadsheet...</div>
-
-  <div id="app" style="display:none">
-    <div class="toolbar">
-      <input type="search" id="search-input" placeholder="Search word, description, synonym, or note">
-      <select id="pos-filter"><option value="">All POS</option></select>
-      <label class="check-label" title="Show only words due for review or not yet learned"><input type="checkbox" id="due-only"> Due only</label>
-    </div>
-    <div class="card" id="card">
-      <div class="card-meta">
-        <div class="pos-badges" id="card-pos"></div>
-        <button class="speak-btn" id="speak-btn" type="button">Speak</button>
+    <section class="controls-panel" aria-label="絞り込みと並び替え">
+      <div class="genre-tabs" id="genreTabs" role="tablist" aria-label="ジャンル">
+        <button class="tab active" data-genre="all" type="button" role="tab">すべて <span class="tab-count" data-count="all">0</span></button>
+        <button class="tab" data-genre="anime" type="button" role="tab">アニメ <span class="tab-count" data-count="anime">0</span></button>
+        <button class="tab" data-genre="manga" type="button" role="tab">漫画 <span class="tab-count" data-count="manga">0</span></button>
+        <button class="tab" data-genre="drama" type="button" role="tab">ドラマ <span class="tab-count" data-count="drama">0</span></button>
+        <button class="tab" data-genre="movie" type="button" role="tab">映画 <span class="tab-count" data-count="movie">0</span></button>
       </div>
-      <div id="card-main"></div>
-      <div class="card-extra" id="card-extra"></div>
-      <div class="card-hint" id="card-hint">Tap to show answer</div>
+      <div class="filter-row">
+        <div class="search-box">
+          <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="searchInput" placeholder="タイトル・配信元・無料範囲で検索" aria-label="キーワード検索">
+          <button type="button" class="search-clear" id="btnClearSearch" aria-label="検索をクリア">×</button>
+        </div>
+        <button type="button" class="chip-toggle" id="btnSoonOnly" aria-pressed="false">まもなく終了（3日以内）</button>
+        <select id="sortSelect" class="sort-select" aria-label="並び替え">
+          <option value="end_asc">終了日が近い順</option>
+          <option value="created_desc">新着順</option>
+          <option value="updated_desc">更新順</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="status-line">
+      <div class="status-left">
+        <span id="countText">0件</span>
+        <button type="button" class="btn-link" id="btnResetFilters" style="display:none;">条件をリセット</button>
+      </div>
+      <span class="sync-status">
+        <span class="sync-dot" id="syncDot" aria-hidden="true"></span>
+        <span id="syncText">未読込</span>
+      </span>
     </div>
-    <div class="controls" id="rate">
-      <button class="btn secondary" id="again-btn" type="button">Again</button>
-      <button class="btn" id="known-btn" type="button">Got it</button>
-    </div>
-    <div id="quiz-area" style="display:none">
-      <div class="quiz-options" id="quiz-options"></div>
-      <div class="quiz-feedback" id="quiz-feedback"></div>
-    </div>
-    <div class="controls">
-      <button class="btn secondary" id="prev-btn">Prev</button>
-      <button class="btn" id="next-btn">Next</button>
-      <button class="btn secondary" id="shuffle-btn">Shuffle</button>
-    </div>
-    <div class="progress" id="progress"></div>
+
+    <main id="itemList" class="list" aria-live="polite"></main>
   </div>
-</div>
 
-<script>
-const GAS_URL = "https://script.google.com/macros/s/AKfycbx0EOvPF1QBoiSM6yF2k0wt4_7bN63FkEYou56waav4jikRNxkijUtdH-ZS3bGfn_EU0Q/exec";
-const DECK_URLS = {
-  general: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQRyxRjKHh1Ty9jZcr7vggFt6TxbF3oKtV0IzPHMVFpTPDu2hiSrLkOWByq_PA_Lm9PsDBFRAg9xYN3/pub?gid=1146289807&single=true&output=csv",
-  eiken1: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQRyxRjKHh1Ty9jZcr7vggFt6TxbF3oKtV0IzPHMVFpTPDu2hiSrLkOWByq_PA_Lm9PsDBFRAg9xYN3/pub?gid=1249329882&single=true&output=csv"
-};
-const INTERVAL_DAYS = [0, 1, 3, 7, 14, 30, 60];
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  <!-- 投稿モーダル（誰でも利用可能） -->
+  <div class="modal-backdrop" id="submitModal" role="dialog" aria-modal="true" aria-labelledby="submitTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="submitTitle">無料情報を投稿</h2>
+        <button type="button" class="modal-close" data-close="submitModal" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-error" id="submitError" role="alert"></div>
+      <form id="submitForm">
+        <div class="field">
+          <label for="fUrl">公式URL<span class="req">*</span></label>
+          <input type="url" id="fUrl" required placeholder="https://...">
+        </div>
+        <div class="field">
+          <label for="fTitle">作品タイトル<span class="req">*</span></label>
+          <input type="text" id="fTitle" required maxlength="200" placeholder="例：〇〇 全話無料配信">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="fGenre">ジャンル<span class="req">*</span></label>
+            <select id="fGenre" required>
+              <option value="anime">アニメ</option>
+              <option value="manga">漫画</option>
+              <option value="drama">ドラマ</option>
+              <option value="movie">映画</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="fScope">無料範囲（任意）</label>
+            <input type="text" id="fScope" maxlength="100" placeholder="例：全話無料 / 1〜3巻">
+          </div>
+          <div class="field">
+            <label for="fEndDate">終了日（任意）</label>
+            <input type="date" id="fEndDate">
+          </div>
+        </div>
+        <div class="field">
+          <label for="fAccount">アカウント登録</label>
+          <select id="fAccount">
+            <option value="">未選択</option>
+            <option value="no">不要</option>
+            <option value="yes">必要</option>
+          </select>
+        </div>
+        <details class="more-fields" id="submitMoreDetails">
+          <summary>期限の補足・ひとことメモを追加（任意）</summary>
+          <div class="more-fields-body">
+            <div class="field">
+              <label for="fEndNote">期限補足</label>
+              <input type="text" id="fEndNote" maxlength="100" placeholder="例：16:59まで / 2週間限定">
+            </div>
+            <div class="field">
+              <label for="fNote">ひとことメモ</label>
+              <textarea id="fNote" maxlength="500" placeholder="補足や見どころなど"></textarea>
+            </div>
+          </div>
+        </details>
+        <div class="modal-footer">
+          <div class="modal-footer-right">
+            <button class="btn" type="button" data-close="submitModal">キャンセル</button>
+            <button class="btn btn-primary" type="submit" id="btnSubmitSave">投稿する</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
 
-const cache = {};
-let progressMap = JSON.parse(localStorage.getItem("wp_progress_map") || "{}");
+  <script>
+    // ★ デプロイ後に発行された /exec URL に書き換えてください（/dev は使用不可）
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbw0bVWISQP9YrUjVt_sKH-29xF1YtS0nhDTvXWSWTg_QF3Q3OpdmpMmQchj9HxcGlxu/exec';
 
-// Restore the last selection
-let currentDeck = localStorage.getItem("wp_deck");
-if (!DECK_URLS[currentDeck]) currentDeck = "general";
-let currentMode = localStorage.getItem("wp_mode");
-if (currentMode !== "card" && currentMode !== "quiz") currentMode = "card";
+    const STORAGE_KEYS = {
+      CACHE: 'free_hub_cache_v1',
+      REPORTS: 'free_hub_reports_v1',
+      PREFS: 'free_hub_prefs_v1',
+    };
 
-let allWords = [];
-let filteredWords = [];
-let currentIndex = 0;
-let showingAnswer = false;
-let quizAnswered = false;
-let currentOptions = [];
+    const GENRE_LABEL = {
+      anime: 'アニメ',
+      manga: '漫画',
+      drama: 'ドラマ',
+      movie: '映画',
+    };
 
-const statusEl = $("status");
-const appEl = $("app");
-const searchInput = $("search-input");
-const posFilter = $("pos-filter");
-const dueOnlyEl = $("due-only");
-const cardEl = $("card");
-const quizOptionsEl = $("quiz-options");
-const quizFeedbackEl = $("quiz-feedback");
-const addDeckInput = $("add-deck");
-const addStatus = $("add-status");
+    const DOW_NAMES = ['日', '月', '火', '水', '木', '金', '土'];
 
-function updateModeButtons() {
-  $("mode-card").classList.toggle("active", currentMode === "card");
-  $("mode-quiz").classList.toggle("active", currentMode === "quiz");
-}
+    const savedPrefs = loadJson(STORAGE_KEYS.PREFS, {});
 
-function updateDeckButtons() {
-  $("deck-general").classList.toggle("active", currentDeck === "general");
-  $("deck-eiken1").classList.toggle("active", currentDeck === "eiken1");
-}
+    const state = {
+      items: [],
+      isLoading: false,
+      hasLoaded: false,
+      genre: savedPrefs.genre || 'all',
+      sort: savedPrefs.sort || 'end_asc',
+      query: '',
+      soonOnly: false,
+      publicSubmitEnabled: true,
+      reported: loadJson(STORAGE_KEYS.REPORTS, {}),
+    };
 
-function shuffleArray(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
 
-function getStat(deck, word) {
-  return progressMap[`${deck}::${word}`] || { correct: 0, wrong: 0, level: 0, nextReview: 0 };
-}
+    function saveJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
 
-function saveProgress() {
-  localStorage.setItem("wp_progress_map", JSON.stringify(progressMap));
-}
+    function savePrefs() {
+      saveJson(STORAGE_KEYS.PREFS, { genre: state.genre, sort: state.sort });
+    }
 
-// Collect words from the synonym column and matching meanings in all decks
-function getSynonymsFor(target) {
-  const result = new Set();
-  const self = target.word.toLowerCase();
-  const normalize = list => list.map(m => m.replace(/[\s・]/g, "").toLowerCase()).filter(Boolean);
+    function isGasConfigured() {
+      return GAS_URL.startsWith('https://script.google.com/') && !GAS_URL.includes('YOUR_DEPLOY_ID');
+    }
 
-  target.synonym.split(/[,、;；]/).forEach(s => {
-    const t = s.trim();
-    if (t && t.toLowerCase() !== self) result.add(t);
-  });
+    function showNotice(msg, kind = '') {
+      const el = document.getElementById('notice');
+      const txt = document.getElementById('noticeText');
+      if (!msg) {
+        el.style.display = 'none';
+        txt.textContent = '';
+        return;
+      }
+      txt.textContent = msg;
+      el.className = 'notice' + (kind ? ' ' + kind : '');
+      el.style.display = 'flex';
+    }
 
-  const meanings = normalize(target.descList);
-  Object.entries(cache).forEach(([deck, words]) => {
-    words.forEach(w => {
-      if (w.word.toLowerCase() === self) return;
-      if (normalize(w.descList).some(m => meanings.includes(m))) {
-        result.add(deck === currentDeck ? w.word : `${w.word} (${deck})`);
+    function showToast(msg, kind = 'info', duration = 3500) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast' + (kind ? ' ' + kind : '');
+      const text = document.createElement('span');
+      text.textContent = msg;
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'toast-close';
+      closeBtn.textContent = '×';
+      closeBtn.setAttribute('aria-label', '閉じる');
+      closeBtn.addEventListener('click', () => toast.remove());
+      toast.append(text, closeBtn);
+      container.appendChild(toast);
+      if (duration > 0) {
+        setTimeout(() => toast.remove(), duration);
+      }
+    }
+
+    function setSyncState(text, mode = '') {
+      document.getElementById('syncText').textContent = text;
+      const dot = document.getElementById('syncDot');
+      dot.className = 'sync-dot' + (mode ? ' ' + mode : '');
+    }
+
+    function showModalError(id, msg) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!msg) {
+        el.textContent = '';
+        el.style.display = 'none';
+      } else {
+        el.textContent = msg;
+        el.style.display = 'block';
+      }
+    }
+
+    function syncFilterControls() {
+      document.querySelectorAll('#genreTabs .tab').forEach(t => {
+        const active = t.dataset.genre === state.genre;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      document.getElementById('sortSelect').value = state.sort;
+      const soonBtn = document.getElementById('btnSoonOnly');
+      soonBtn.classList.toggle('active', state.soonOnly);
+      soonBtn.setAttribute('aria-pressed', String(state.soonOnly));
+      document.getElementById('btnClearSearch').classList.toggle('visible', state.query.length > 0);
+      const hasFilter = state.genre !== 'all' || state.query.trim() !== '' || state.soonOnly;
+      document.getElementById('btnResetFilters').style.display = hasFilter ? 'inline-block' : 'none';
+    }
+
+    function updateGenreCounts() {
+      const counts = { all: 0, anime: 0, manga: 0, drama: 0, movie: 0 };
+      for (const item of state.items) {
+        counts.all += 1;
+        if (counts[item.genre] !== undefined) counts[item.genre] += 1;
+      }
+      document.querySelectorAll('#genreTabs [data-count]').forEach(el => {
+        const key = el.dataset.count;
+        el.textContent = String(counts[key] || 0);
+      });
+    }
+
+    function safeHttpUrl(raw) {
+      try {
+        const u = new URL(String(raw || ''));
+        return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : '';
+      } catch {
+        return '';
+      }
+    }
+
+    function getHostname(raw) {
+      try {
+        return new URL(raw).hostname.replace(/^www\./, '');
+      } catch {
+        return '';
+      }
+    }
+
+    function getTodayJstStr() {
+      const now = new Date();
+      const jst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+      const y = jst.getFullYear();
+      const m = String(jst.getMonth() + 1).padStart(2, '0');
+      const d = String(jst.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function diffDaysFromToday(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+      const t = Date.parse(getTodayJstStr() + 'T00:00:00Z');
+      const e = Date.parse(dateStr + 'T00:00:00Z');
+      return Math.round((e - t) / 86400000);
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return '';
+      const todayYear = getTodayJstStr().slice(0, 4);
+      const [y, m, d] = dateStr.split('-');
+      const dow = DOW_NAMES[new Date(Date.parse(dateStr + 'T00:00:00Z')).getUTCDay()];
+      return y === todayYear ? `${Number(m)}/${Number(d)}(${dow})` : `${y}/${Number(m)}/${Number(d)}(${dow})`;
+    }
+
+    function formatSyncTime(iso) {
+      if (!iso) return 'たった今';
+      const cleaned = String(iso).slice(5, 16).replace('T', ' ').replace('-', '/');
+      return cleaned || 'たった今';
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function fetchItems() {
+      if (!isGasConfigured()) {
+        showNotice('index.html 内の GAS_URL をデプロイ済みの /exec URL に設定してください。', 'error');
+        setSyncState('未接続', 'error');
+        render();
+        return;
+      }
+
+      state.isLoading = true;
+      setSyncState('取得中...', 'loading');
+      document.getElementById('btnRefresh').disabled = true;
+      if (!state.hasLoaded && state.items.length === 0) render();
+
+      try {
+        const res = await fetch(GAS_URL + '?action=list', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data.ok) showNotice('');
+
+        if (!data.ok) {
+          showNotice(data.error || 'データ取得に失敗しました', 'error');
+          setSyncState('エラー', 'error');
+          return;
+        }
+
+        if (typeof data.publicSubmitEnabled === 'boolean') {
+          state.publicSubmitEnabled = data.publicSubmitEnabled;
+        }
+        state.items = Array.isArray(data.items) ? data.items : [];
+        state.hasLoaded = true;
+        saveJson(STORAGE_KEYS.CACHE, { items: state.items, publicSubmitEnabled: state.publicSubmitEnabled, updatedAt: data.updatedAt || '' });
+        setSyncState(`更新: ${formatSyncTime(data.updatedAt)}`, 'ok');
+      } catch (err) {
+        showNotice(`通信エラーが発生しました（${err && err.message ? err.message : 'GAS公開設定や/exec URLを確認'}）`, 'error');
+        setSyncState('通信失敗', 'error');
+      } finally {
+        state.isLoading = false;
+        document.getElementById('btnRefresh').disabled = false;
+        render();
+      }
+    }
+
+    function filteredAndSorted() {
+      const q = state.query.trim().toLowerCase();
+      const list = state.items.filter(item => {
+        if (state.genre !== 'all' && item.genre !== state.genre) return false;
+        if (state.soonOnly) {
+          const d = diffDaysFromToday(item.end_date);
+          if (d === null || d < 0 || d > 3) return false;
+        }
+        if (q) {
+          const hay = [item.title, item.platform, item.free_scope, item.end_note, item.note || '']
+            .join(' ')
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (state.sort === 'end_asc') {
+          const da = a.end_date || '9999-99-99';
+          const db = b.end_date || '9999-99-99';
+          if (da !== db) return da.localeCompare(db);
+          return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+        }
+        if (state.sort === 'updated_desc') {
+          return String(b.updated_at || '').localeCompare(String(a.updated_at || ''));
+        }
+        return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+      });
+      return list;
+    }
+
+    function makeEl(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined && text !== null) el.textContent = String(text);
+      return el;
+    }
+
+    function createExternalIcon() {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2.2');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.classList.add('icon');
+      svg.innerHTML = '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>';
+      return svg;
+    }
+
+    function resetFilters() {
+      state.genre = 'all';
+      state.query = '';
+      state.soonOnly = false;
+      document.getElementById('searchInput').value = '';
+      savePrefs();
+      syncFilterControls();
+      render();
+    }
+
+    function render() {
+      updateGenreCounts();
+      syncFilterControls();
+
+      const container = document.getElementById('itemList');
+      container.replaceChildren();
+
+      if (state.isLoading && !state.hasLoaded && state.items.length === 0) {
+        const box = makeEl('div', 'empty');
+        box.appendChild(makeEl('div', 'spinner'));
+        box.appendChild(makeEl('div', 'empty-title', 'データを読み込み中...'));
+        container.appendChild(box);
+        document.getElementById('countText').textContent = '読込中...';
+        return;
+      }
+
+      const items = filteredAndSorted();
+      const countEl = document.getElementById('countText');
+      countEl.replaceChildren();
+      countEl.appendChild(makeEl('span', 'count-strong', `${items.length}件`));
+      countEl.appendChild(document.createTextNode(' を表示中'));
+
+      if (items.length === 0) {
+        const box = makeEl('div', 'empty');
+        const hasFilter = state.genre !== 'all' || state.query.trim() !== '' || state.soonOnly;
+        const onlyGenre = state.genre !== 'all' && !state.query.trim() && !state.soonOnly;
+        box.appendChild(makeEl('div', 'empty-title', onlyGenre ? `${GENRE_LABEL[state.genre] || ''}の投稿はまだありません。` : hasFilter ? '条件に一致する項目はありません。' : 'まだ投稿がありません。'));
+        if (hasFilter) {
+          const btn = makeEl('button', 'btn btn-sm', 'すべて表示する');
+          btn.type = 'button';
+          btn.addEventListener('click', resetFilters);
+          box.appendChild(btn);
+        } else {
+          const btn = makeEl('button', 'btn btn-primary btn-sm', '＋ 最初の無料情報を投稿する');
+          btn.type = 'button';
+          btn.addEventListener('click', openSubmitModal);
+          box.appendChild(btn);
+        }
+        container.appendChild(box);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      for (const item of items) {
+        const days = diffDaysFromToday(item.end_date);
+        const cardClasses = ['card'];
+        if (days !== null && days >= 0 && days <= 3) cardClasses.push('is-soon');
+        if (days !== null && days < 0) cardClasses.push('is-expired');
+        const card = makeEl('article', cardClasses.join(' '));
+
+        const body = makeEl('div', 'card-body');
+        const main = makeEl('div', 'card-main');
+
+        // バッジ行
+        const badges = makeEl('div', 'card-badges');
+        const genreClass = GENRE_LABEL[item.genre] ? `badge-genre-${item.genre}` : 'badge-genre-default';
+        badges.appendChild(makeEl('span', `badge ${genreClass}`, GENRE_LABEL[item.genre] || item.genre));
+
+        const href = safeHttpUrl(item.url);
+        const platformLabel = item.platform || (href ? getHostname(href) : '');
+        if (platformLabel) {
+          badges.appendChild(makeEl('span', 'badge badge-platform', platformLabel));
+        }
+        if (item.free_scope) {
+          badges.appendChild(makeEl('span', 'badge badge-scope', item.free_scope));
+        }
+        if (item.account === 'yes' || item.account === 'no') {
+          badges.appendChild(makeEl('span', 'badge badge-platform', item.account === 'yes' ? '登録必要' : '登録不要'));
+        }
+        main.appendChild(badges);
+
+        // タイトル
+        const h3 = makeEl('h3', 'card-title');
+        if (href) {
+          const a = makeEl('a', '', item.title);
+          a.href = href;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          h3.appendChild(a);
+        } else {
+          h3.textContent = item.title;
+        }
+        main.appendChild(h3);
+
+        // 補足
+        if (item.end_note) {
+          const meta = makeEl('div', 'card-meta-line');
+          meta.appendChild(makeEl('span', '', `※ ${item.end_note}`));
+          main.appendChild(meta);
+        }
+
+        if (item.note) {
+          main.appendChild(makeEl('div', 'card-note', item.note));
+        }
+
+        body.appendChild(main);
+
+        // 右側：期限＋公式リンクボタン
+        const side = makeEl('div', 'card-side');
+        const dlBox = makeEl('div', 'deadline-box');
+        if (days !== null) {
+          dlBox.title = `終了日: ${item.end_date}`;
+          const shortDate = formatShortDate(item.end_date);
+          if (days < 0) {
+            dlBox.classList.add('is-expired');
+            dlBox.appendChild(makeEl('span', 'deadline-main', '終了'));
+            dlBox.appendChild(makeEl('span', 'deadline-date', shortDate));
+          } else if (days === 0) {
+            dlBox.classList.add('is-today');
+            dlBox.appendChild(makeEl('span', 'deadline-main', '今日まで'));
+            dlBox.appendChild(makeEl('span', 'deadline-date', shortDate));
+          } else if (days <= 3) {
+            dlBox.classList.add('is-soon');
+            dlBox.appendChild(makeEl('span', 'deadline-main', `あと${days}日`));
+            dlBox.appendChild(makeEl('span', 'deadline-date', `${shortDate}まで`));
+          } else {
+            dlBox.appendChild(makeEl('span', 'deadline-main', `あと${days}日`));
+            dlBox.appendChild(makeEl('span', 'deadline-date', `${shortDate}まで`));
+          }
+        } else {
+          dlBox.classList.add('is-unknown');
+          dlBox.appendChild(makeEl('span', 'deadline-main', '期限不明'));
+        }
+        side.appendChild(dlBox);
+
+        if (href) {
+          const openBtn = makeEl('a', 'btn btn-sm btn-open');
+          openBtn.href = href;
+          openBtn.target = '_blank';
+          openBtn.rel = 'noopener noreferrer';
+          openBtn.appendChild(document.createTextNode('開く'));
+          openBtn.appendChild(createExternalIcon());
+          side.appendChild(openBtn);
+        }
+
+        body.appendChild(side);
+        card.appendChild(body);
+
+        // 下部アクション行
+        const actions = makeEl('div', 'card-actions');
+        const left = makeEl('div', 'action-group');
+
+        {
+          const endedDone = Boolean(state.reported[`${item.id}:ended`]);
+          const repEndedBtn = makeEl(
+            'button',
+            'btn-report',
+            `${endedDone ? '報告済・' : ''}終了した (${item.report_ended || 0})`
+          );
+          repEndedBtn.type = 'button';
+          repEndedBtn.disabled = endedDone;
+          repEndedBtn.addEventListener('click', () => sendReport(item.id, 'ended', repEndedBtn));
+          left.appendChild(repEndedBtn);
+
+          const issueDone = Boolean(state.reported[`${item.id}:issue`]);
+          const repIssueBtn = makeEl(
+            'button',
+            'btn-report',
+            `${issueDone ? '報告済・' : ''}問題あり (${item.report_issue || 0})`
+          );
+          repIssueBtn.type = 'button';
+          repIssueBtn.disabled = issueDone;
+          repIssueBtn.addEventListener('click', () => sendReport(item.id, 'issue', repIssueBtn));
+          left.appendChild(repIssueBtn);
+        }
+
+        actions.appendChild(left);
+
+        card.appendChild(actions);
+        frag.appendChild(card);
+      }
+      container.appendChild(frag);
+    }
+
+    async function sendReport(id, reason, btn) {
+      if (!isGasConfigured()) return;
+      const key = `${id}:${reason}`;
+      if (state.reported[key]) return;
+      if (btn) btn.disabled = true;
+      try {
+        const res = await apiPost({ action: 'report', id, reason });
+        if (!res.ok) {
+          showToast(res.error || '報告に失敗しました', 'error');
+          if (btn) btn.disabled = false;
+          return;
+        }
+        state.reported[key] = true;
+        saveJson(STORAGE_KEYS.REPORTS, state.reported);
+        const target = state.items.find(x => x.id === id);
+        if (target) {
+          target.report_ended = res.report_ended;
+          target.report_issue = res.report_issue;
+          if (res.autoHidden) {
+            state.items = state.items.filter(x => x.id !== id);
+            showToast('報告が基準件数に達したため、自動で非表示へ移動しました。', 'ok', 4500);
+          } else {
+            target.status = res.status;
+            showToast('報告を受け付けました。ご協力ありがとうございます。', 'ok');
+          }
+        }
+        render();
+      } catch {
+        showToast('報告の送信に失敗しました。', 'error');
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function openSubmitModal() {
+      showModalError('submitError', '');
+      const hasMore = Boolean(
+        document.getElementById('fEndNote').value.trim() ||
+        document.getElementById('fNote').value.trim()
+      );
+      document.getElementById('submitMoreDetails').open = hasMore;
+      openModal('submitModal');
+      if (window.matchMedia('(min-width: 641px)').matches) {
+        setTimeout(() => document.getElementById('fUrl').focus(), 50);
+      }
+    }
+
+    // イベント設定
+    document.getElementById('btnCloseNotice').addEventListener('click', () => showNotice(''));
+
+    document.querySelectorAll('[data-open-submit]').forEach(btn => {
+      btn.addEventListener('click', openSubmitModal);
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', e => {
+        if (e.target === bd) bd.classList.remove('open');
+      });
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.open').forEach(bd => bd.classList.remove('open'));
       }
     });
-  });
-  return [...result];
-}
 
-function buildExtrasText(item) {
-  const extras = [];
-  const syns = getSynonymsFor(item);
-  if (syns.length > 0) extras.push(`Synonym: ${syns.join(", ")}`);
-  if (item.example) extras.push(`Example: ${item.example}`);
-  if (item.note) extras.push(`Note: ${item.note}`);
-  return extras.join("\n");
-}
+    document.getElementById('btnRefresh').addEventListener('click', fetchItems);
 
-// Keep whichever progress has the newer updatedAt
-async function syncProgress() {
-  try {
-    const res = await fetch(`${GAS_URL}?action=progress`);
-    const json = await res.json();
-    if (!json.ok || !json.progress) return;
-    for (const [key, remote] of Object.entries(json.progress)) {
-      const local = progressMap[key];
-      if (!local || (remote.updatedAt || 0) >= (local.updatedAt || 0)) {
-        progressMap[key] = remote;
-      }
-    }
-    saveProgress();
-  } catch (e) {
-    console.warn("Progress sync skipped:", e);
-  }
-}
-
-function recordAnswer(deck, word, isCorrect) {
-  const stat = { ...getStat(deck, word) };
-  if (isCorrect) {
-    stat.correct += 1;
-    stat.level = Math.min(stat.level + 1, INTERVAL_DAYS.length - 1);
-  } else {
-    stat.wrong += 1;
-    stat.level = 0;
-  }
-  stat.nextReview = Date.now() + INTERVAL_DAYS[stat.level] * 24 * 60 * 60 * 1000;
-  stat.updatedAt = Date.now();
-  progressMap[`${deck}::${word}`] = stat;
-  saveProgress();
-
-  fetch(GAS_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action: "record", deck, word, ...stat })
-  }).catch(err => console.warn("Failed to record progress:", err));
-}
-
-function parseCSV(text) {
-  const rows = [];
-  let row = [], cell = "", inQuotes = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i], n = text[i + 1];
-    if (c === '"') {
-      if (inQuotes && n === '"') { cell += '"'; i++; }
-      else inQuotes = !inQuotes;
-    } else if (c === "," && !inQuotes) {
-      row.push(cell.trim()); cell = "";
-    } else if ((c === "\r" || c === "\n") && !inQuotes) {
-      if (c === "\r" && n === "\n") i++;
-      row.push(cell.trim());
-      if (row.some(x => x !== "")) rows.push(row);
-      row = []; cell = "";
-    } else {
-      cell += c;
-    }
-  }
-  if (cell || row.length > 0) {
-    row.push(cell.trim());
-    if (row.some(x => x !== "")) rows.push(row);
-  }
-  return rows;
-}
-
-const splitPos = raw => (raw || "").split(/[,、]/).map(s => s.trim()).filter(Boolean);
-const splitDesc = raw => (raw || "").split(/[；;]/).map(s => s.trim()).filter(Boolean);
-
-function makeWord(word, pos, desc, synonym, example, note) {
-  return { word, posList: splitPos(pos), desc, descList: splitDesc(desc), synonym, example, note };
-}
-
-function rowsToWords(rows) {
-  if (rows.length === 0) return [];
-  let headerIdx = rows.findIndex(r => r.some(c => c.toLowerCase() === "word"));
-  if (headerIdx === -1) headerIdx = 0;
-  const header = rows[headerIdx].map(h => h.toLowerCase().replace(/\s+/g, " ").trim());
-  const col = (keys, fallback) => {
-    const i = header.findIndex(h => keys.some(k => h.includes(k)));
-    return i !== -1 ? i : fallback;
-  };
-  const iWord = col(["word"], 0);
-  const iPos = col(["part of speech", "pos"], 1);
-  const iDesc = col(["description", "meaning"], 2);
-  const iEx = col(["example"], 3);
-  const iNote = col(["note"], 5);
-  const iSyn = col(["synonym"], -1);
-
-  return rows.slice(headerIdx + 1)
-    .filter(r => r[iWord])
-    .map(r => makeWord(r[iWord], r[iPos] || "", r[iDesc] || "", r[iSyn] || "", r[iEx] || "", r[iNote] || ""));
-}
-
-function getCachedCsv(deck) {
-  return localStorage.getItem(`wp_csv_${deck}`) || "";
-}
-
-function setCachedCsv(deck, csvText) {
-  try {
-    localStorage.setItem(`wp_csv_${deck}`, csvText);
-  } catch (e) {
-    console.warn("localStorage quota exceeded:", e);
-  }
-}
-
-async function fetchWords(deck) {
-  const res = await fetch(DECK_URLS[deck]);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const csv = await res.text();
-  return { csv, words: rowsToWords(parseCSV(csv)) };
-}
-
-function preloadOtherDecks() {
-  Object.keys(DECK_URLS).filter(d => d !== currentDeck).forEach(async d => {
-    const localCsv = getCachedCsv(d);
-    if (localCsv && !cache[d]) {
-      cache[d] = rowsToWords(parseCSV(localCsv));
-    }
-    try {
-      const { csv, words } = await fetchWords(d);
-      if (csv !== localCsv) {
-        setCachedCsv(d, csv);
-        cache[d] = words;
-      }
-    } catch (_) {}
-  });
-}
-
-async function loadDeck(deck) {
-  currentDeck = deck;
-  localStorage.setItem("wp_deck", deck);
-  addDeckInput.value = deck;
-  updateDeckButtons();
-
-  // 1. ローカル保存があれば即座に表示
-  const localCsv = getCachedCsv(deck);
-  if (!cache[deck] && localCsv) {
-    cache[deck] = rowsToWords(parseCSV(localCsv));
-  }
-  if (cache[deck]) {
-    setWords(cache[deck]);
-  } else {
-    statusEl.textContent = `Loading ${deck}...`;
-    statusEl.style.display = "block";
-    appEl.style.display = "none";
-  }
-
-  // 2. 裏で最新CSVを取得し、差分があればローカル更新＋再描画
-  try {
-    const { csv, words } = await fetchWords(deck);
-    if (csv !== localCsv) {
-      setCachedCsv(deck, csv);
-      cache[deck] = words;
-      if (deck === currentDeck) {
-        setWords(words);
-      }
-    }
-    preloadOtherDecks();
-  } catch (e) {
-    if (!cache[deck]) {
-      statusEl.textContent = `Failed to load ${deck}: ${e.message}`;
-      console.error(e);
-    }
-  }
-}function setWords(words) {
-  allWords = words;
-  if (allWords.length === 0) {
-    statusEl.textContent = `No words found in "${currentDeck}".`;
-    statusEl.style.display = "block";
-    appEl.style.display = "none";
-    return;
-  }
-  posFilter.innerHTML = '<option value="">All POS</option>';
-  [...new Set(allWords.flatMap(w => w.posList))].sort().forEach(p => posFilter.add(new Option(p, p)));
-  searchInput.value = "";
-  statusEl.style.display = "none";
-  appEl.style.display = "block";
-  applyFilter();
-}
-
-function applyFilter() {
-  const raw = searchInput.value.trim();
-  const pos = posFilter.value;
-  const now = Date.now();
-  let matcher = () => true;
-  if (raw) {
-    try {
-      const re = new RegExp(raw, "i");
-      matcher = w => [w.word, w.desc, w.synonym, w.note].some(t => re.test(t));
-    } catch (_) {
-      const q = raw.toLowerCase();
-      matcher = w => [w.word, w.desc, w.synonym, w.note].some(t => t.toLowerCase().includes(q));
-    }
-  }
-
-  filteredWords = shuffleArray(allWords.filter(w =>
-    (!pos || w.posList.includes(pos)) &&
-    matcher(w) &&
-    (!dueOnlyEl.checked || getStat(currentDeck, w.word).nextReview <= now)
-  ));
-  currentIndex = 0;
-  showingAnswer = false;
-  render();
-}
-// Avoid options with identical meanings
-function buildQuizOptions(target) {
-  const seen = new Set([target.desc]);
-  const unique = shuffleArray(allWords.filter(w => w.word !== target.word && w.desc))
-    .filter(w => !seen.has(w.desc) && seen.add(w.desc));
-  const samePos = unique.filter(w => w.posList.some(p => target.posList.includes(p)));
-  const pool = samePos.length >= 3 ? samePos : unique;
-  return shuffleArray([target, ...pool.slice(0, 3)]);
-}
-
-function speakWord(text) {
-  if (isAdding()) return;
-  const uttr = new SpeechSynthesisUtterance(text);
-  uttr.lang = "en-US";
-  speechSynthesis.cancel();
-  speechSynthesis.speak(uttr);
-}
-
-function updateProgress() {
-  const stat = getStat(currentDeck, filteredWords[currentIndex].word);
-  $("progress").textContent =
-    `${currentIndex + 1} / ${filteredWords.length}  (✓${stat.correct} / ×${stat.wrong})`;
-}
-
-function render() {
-  const mainEl = $("card-main");
-  const extraEl = $("card-extra");
-  const posEl = $("card-pos");
-  const hintEl = $("card-hint");
-  const item = filteredWords[currentIndex];
-
-  posEl.innerHTML = "";
-  mainEl.innerHTML = "";
-  extraEl.textContent = "";
-  quizFeedbackEl.textContent = "";
-  quizOptionsEl.innerHTML = "";
-  cardEl.classList.toggle("quiz-mode", currentMode === "quiz");
-  $("quiz-area").style.display = currentMode === "quiz" ? "block" : "none";
-  $("rate").style.display = item && currentMode === "card" && showingAnswer ? "flex" : "none";
-
-  if (!item) {
-    mainEl.textContent = dueOnlyEl.checked ? "All caught up for now." : "No matching words";
-    mainEl.className = "card-extra";
-    hintEl.textContent = "";
-    $("progress").textContent = `0 / ${allWords.length}`;
-    return;
-  }
-
-  item.posList.forEach(p => {
-    const span = document.createElement("span");
-    span.className = "badge";
-    span.textContent = p;
-    posEl.appendChild(span);
-  });
-
-  if (currentMode === "card" && showingAnswer) {
-    mainEl.className = "card-desc";
-    if (item.posList.length > 1 && item.posList.length === item.descList.length) {
-      mainEl.innerHTML = item.posList.map((p, i) =>
-        `<div class="desc-group"><div class="desc-group-pos">${esc(p)}</div><div class="desc-group-text">${esc(item.descList[i])}</div></div>`
-      ).join("");
-    } else {
-      mainEl.textContent = item.desc || "(no description)";
-    }
-    extraEl.textContent = buildExtrasText(item);
-    hintEl.textContent = "Tap to show word";
-  } else {
-    mainEl.textContent = item.word;
-    mainEl.className = "card-word";
-    hintEl.textContent = currentMode === "quiz" ? "Choose 1–4 (keys 1-4)" : "Tap to show answer";
-    speakWord(item.word);
-  }
-
-  if (currentMode === "quiz") {
-    quizAnswered = false;
-    currentOptions = buildQuizOptions(item);
-    currentOptions.forEach((opt, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "quiz-opt-btn";
-      btn.innerHTML = `<span class="opt-key">${idx + 1}.</span><span>${esc(opt.desc || "(no description)")}</span>`;
-      btn.addEventListener("click", () => handleQuizAnswer(idx, item));
-      quizOptionsEl.appendChild(btn);
+    document.getElementById('genreTabs').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-genre]');
+      if (!btn) return;
+      state.genre = btn.dataset.genre;
+      savePrefs();
+      render();
     });
-  }
-  updateProgress();
-}
 
-function handleQuizAnswer(selectedIdx, target) {
-  if (quizAnswered) return;
-  quizAnswered = true;
-  const isCorrect = currentOptions[selectedIdx].word === target.word;
-
-  quizOptionsEl.querySelectorAll(".quiz-opt-btn").forEach((btn, idx) => {
-    btn.disabled = true;
-    if (currentOptions[idx].word === target.word) btn.classList.add("correct");
-    else if (idx === selectedIdx) btn.classList.add("wrong");
-  });
-  $("card-extra").textContent = buildExtrasText(target);
-  $("card-hint").textContent = "Press Next (or Enter)";
-  quizFeedbackEl.textContent = isCorrect ? "Correct!" : "Wrong — saved for early review";
-  recordAnswer(currentDeck, target.word, isCorrect);
-  updateProgress();
-}
-
-function move(step) {
-  if (filteredWords.length === 0) return;
-  currentIndex = (currentIndex + step + filteredWords.length) % filteredWords.length;
-  showingAnswer = false;
-  render();
-}
-
-function flipCard() {
-  if (currentMode !== "card" || filteredWords.length === 0) return;
-  showingAnswer = !showingAnswer;
-  render();
-}
-
-function setMode(mode) {
-  currentMode = mode;
-  localStorage.setItem("wp_mode", mode);
-  updateModeButtons();
-}
-
-$("mode-card").addEventListener("click", () => { setMode("card"); render(); });
-$("mode-quiz").addEventListener("click", () => { setMode("quiz"); applyFilter(); });
-$("deck-general").addEventListener("click", () => loadDeck("general"));
-$("deck-eiken1").addEventListener("click", () => loadDeck("eiken1"));
-cardEl.addEventListener("click", flipCard);
-
-$("speak-btn").addEventListener("click", e => {
-  e.stopPropagation();
-  if (filteredWords.length > 0) speakWord(filteredWords[currentIndex].word);
-});
-
-[["again-btn", false], ["known-btn", true]].forEach(([id, ok]) => {
-  $(id).addEventListener("click", () => {
-    recordAnswer(currentDeck, filteredWords[currentIndex].word, ok);
-    $(id).blur();
-    move(1);
-  });
-});
-
-$("next-btn").addEventListener("click", () => move(1));
-$("prev-btn").addEventListener("click", () => move(-1));
-$("shuffle-btn").addEventListener("click", () => {
-  shuffleArray(filteredWords);
-  currentIndex = 0;
-  showingAnswer = false;
-  render();
-});
-
-searchInput.addEventListener("input", applyFilter);
-posFilter.addEventListener("change", applyFilter);
-dueOnlyEl.addEventListener("change", applyFilter);
-
-document.addEventListener("keydown", e => {
-  if (isAdding()) return;
-  const tag = document.activeElement.tagName;
-  if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
-  const isPress = e.key === "Enter" || e.key === " ";
-  // Let a focused button handle Enter / Space
-  if (tag === "BUTTON" && isPress) return;
-
-  if (currentMode === "quiz" && !quizAnswered && ["1", "2", "3", "4"].includes(e.key)) {
-    const idx = Number(e.key) - 1;
-    if (currentOptions[idx]) handleQuizAnswer(idx, filteredWords[currentIndex]);
-  } else if (isPress) {
-    e.preventDefault();
-    if (currentMode === "card") flipCard();
-    else if (quizAnswered) move(1);
-  }
-});
-
-const isAdding = () => $("add-panel").classList.contains("open");
-
-$("toggle-add-btn").addEventListener("click", () => {
-  const open = $("add-panel").classList.toggle("open");
-  $("toggle-add-btn").classList.toggle("active", open);
-  document.body.classList.toggle("adding", open);
-  if (open) speechSynthesis.cancel();
-});
-
-$("submit-add-btn").addEventListener("click", async () => {
-  const fields = ["word", "pos", "desc", "synonym", "example", "note"];
-  const data = Object.fromEntries(fields.map(f => [f, $(`add-${f}`).value.trim()]));
-  const deck = addDeckInput.value.trim();
-
-  if (!data.word) {
-    addStatus.textContent = "Please enter a word.";
-    return;
-  }
-  addStatus.textContent = "Sending...";
-  try {
-    const res = await fetch(GAS_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "add", deck, ...data })
+    document.getElementById('searchInput').addEventListener('input', e => {
+      state.query = e.target.value;
+      render();
     });
-    const result = await res.json();
-    if (!result.ok) {
-      addStatus.textContent = `Error: ${result.error}`;
-      return;
-    }
-    addStatus.textContent = `Added "${result.word}" to ${result.deck}.`;
-    fields.forEach(f => { $(`add-${f}`).value = ""; });
 
-    if (deck === currentDeck) {
-      allWords.push(makeWord(data.word, data.pos, data.desc, data.synonym, data.example, data.note));
-      applyFilter();
-    }
-  } catch (e) {
-    addStatus.textContent = `Failed: ${e.message}`;
-  }
-});
+    document.getElementById('btnClearSearch').addEventListener('click', () => {
+      const input = document.getElementById('searchInput');
+      state.query = '';
+      input.value = '';
+      input.focus();
+      render();
+    });
 
-updateModeButtons();
-updateDeckButtons();
-loadDeck(currentDeck);
-syncProgress().then(() => {
-  if (filteredWords.length > 0) updateProgress();
-});
-</script>
+    document.getElementById('btnSoonOnly').addEventListener('click', () => {
+      state.soonOnly = !state.soonOnly;
+      render();
+    });
+
+    document.getElementById('btnResetFilters').addEventListener('click', resetFilters);
+
+    document.getElementById('sortSelect').addEventListener('change', e => {
+      state.sort = e.target.value;
+      savePrefs();
+      render();
+    });
+
+    document.getElementById('submitForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      showModalError('submitError', '');
+      if (!isGasConfigured()) {
+        showModalError('submitError', 'GAS_URL が未設定です。');
+        return;
+      }
+      const btn = document.getElementById('btnSubmitSave');
+      const prevLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '投稿中...';
+      try {
+        const res = await apiPost({
+          action: 'submit',
+          url: document.getElementById('fUrl').value.trim(),
+          title: document.getElementById('fTitle').value.trim(),
+          genre: document.getElementById('fGenre').value,
+          free_scope: document.getElementById('fScope').value.trim(),
+          end_date: document.getElementById('fEndDate').value,
+          end_note: document.getElementById('fEndNote').value.trim(),
+          note: document.getElementById('fNote').value.trim(),
+          account: document.getElementById('fAccount').value,
+          website: '',
+        });
+        if (!res.ok) {
+          showModalError('submitError', res.error || '投稿できませんでした');
+          return;
+        }
+        e.target.reset();
+        document.getElementById('submitMoreDetails').open = false;
+        closeModal('submitModal');
+        showToast(res.message || '投稿しました！一覧に反映しました。', 'ok', 4000);
+        await fetchItems();
+      } catch (err) {
+        showModalError('submitError', `送信に失敗しました（${err && err.message ? err.message : '通信エラー'}）`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevLabel;
+      }
+    });
+
+    // 初期化
+    syncFilterControls();
+    const cached = loadJson(STORAGE_KEYS.CACHE, null);
+    if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
+      state.items = cached.items;
+      state.hasLoaded = true;
+      setSyncState('キャッシュ表示中...', 'loading');
+      render();
+    }
+    fetchItems();
+  </script>
 </body>
 </html>
