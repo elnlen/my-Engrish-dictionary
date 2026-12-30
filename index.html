@@ -72,7 +72,7 @@ button.btn.secondary{background:#fff;color:#000}
 
   <div class="add-panel" id="add-panel">
     <div class="form-grid">
-      <div class="form-row"><label for="add-deck">Sheet / Deck name</label><input type="text" id="add-deck" value="general"></div>
+	    <div class="form-row"><label for="add-deck">Sheet / Deck name</label><select id="add-deck"></select></div>
       <div class="form-row"><label for="add-word">word *</label><input type="text" id="add-word" placeholder="e.g. dearth"></div>
       <div class="form-row"><label for="add-pos">Part of Speech (comma-separated)</label><input type="text" id="add-pos" placeholder="e.g. noun, verb"></div>
       <div class="form-row"><label for="add-desc">description (use ; between POS meanings)</label><textarea id="add-desc" rows="2" placeholder="e.g. 不足；欠乏する"></textarea></div>
@@ -322,6 +322,8 @@ function preloadOtherDecks() {
 }
 
 async function loadDeck(deck) {
+	Object.keys(DECK_URLS).forEach(d => addDeckInput.add(new Option(d, d)));
+addDeckInput.value = currentDeck;
   currentDeck = deck;
   localStorage.setItem("wp_deck", deck);
   addDeckInput.value = deck;
@@ -595,7 +597,10 @@ $("submit-add-btn").addEventListener("click", async () => {
 
 updateModeButtons();
 updateDeckButtons();
-syncProgress().finally(() => loadDeck(currentDeck));
+loadDeck(currentDeck);
+syncProgress().then(() => {
+  if (filteredWords.length > 0) updateProgress();
+});
 </script>
 </body>
 </html>
