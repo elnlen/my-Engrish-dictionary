@@ -72,7 +72,7 @@ button.btn.secondary{background:#fff;color:#000}
 
   <div class="add-panel" id="add-panel">
     <div class="form-grid">
-	    <div class="form-row"><label for="add-deck">Sheet / Deck name</label><select id="add-deck"></select></div>
+      <div class="form-row"><label for="add-deck">Sheet / Deck name</label><select id="add-deck"></select></div>
       <div class="form-row"><label for="add-word">word *</label><input type="text" id="add-word" placeholder="e.g. dearth"></div>
       <div class="form-row"><label for="add-pos">Part of Speech (comma-separated)</label><input type="text" id="add-pos" placeholder="e.g. noun, verb"></div>
       <div class="form-row"><label for="add-desc">description (use ; between POS meanings)</label><textarea id="add-desc" rows="2" placeholder="e.g. 不足；欠乏する"></textarea></div>
@@ -301,7 +301,7 @@ function rowsToWords(rows) {
   const iDesc = col(["description", "meaning"], 2);
   const iEx = col(["example"], 3);
   const iNote = col(["note"], 5);
-  const iSyn = col(["synonym"], -1);
+  const iSyn = 6; // G列固定 (A=0, B=1, C=2, D=3, E=4, F=5, G=6)
 
   return rows.slice(headerIdx + 1)
     .filter(r => r[iWord])
@@ -379,7 +379,9 @@ async function loadDeck(deck) {
       console.error(e);
     }
   }
-}function setWords(words) {
+}
+
+function setWords(words) {
   allWords = words;
   if (allWords.length === 0) {
     statusEl.textContent = `No words found in "${currentDeck}".`;
@@ -419,6 +421,7 @@ function applyFilter() {
   showingAnswer = false;
   render();
 }
+
 // Avoid options with identical meanings
 function buildQuizOptions(target) {
   const seen = new Set([target.desc]);
@@ -438,7 +441,9 @@ function speakWord(text) {
 }
 
 function updateProgress() {
-  const stat = getStat(currentDeck, filteredWords[currentIndex].word);
+  const item = filteredWords[currentIndex];
+  if (!item) return;
+  const stat = getStat(currentDeck, item.word);
   $("progress").textContent =
     `${currentIndex + 1} / ${filteredWords.length}  (✓${stat.correct} / ×${stat.wrong})`;
 }
@@ -626,14 +631,19 @@ $("submit-add-btn").addEventListener("click", async () => {
     addStatus.textContent = `Added "${result.word}" to ${result.deck}.`;
     fields.forEach(f => { $(`add-${f}`).value = ""; });
 
+    const newWord = makeWord(data.word, data.pos, data.desc, data.synonym, data.example, data.note);
     if (deck === currentDeck) {
-      allWords.push(makeWord(data.word, data.pos, data.desc, data.synonym, data.example, data.note));
+      allWords.push(newWord);
       applyFilter();
+    } else if (cache[deck]) {
+      cache[deck].push(newWord);
     }
   } catch (e) {
     addStatus.textContent = `Failed: ${e.message}`;
   }
 });
+Object.keys(DECK_URLS).forEach(d => addDeckInput.add(new Option(d, d)));
+addDeckInput.value = currentDeck;
 
 updateModeButtons();
 updateDeckButtons();
